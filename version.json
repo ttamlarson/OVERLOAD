@@ -1,11 +1,12 @@
 {
   "app": "OVERLOAD",
-  "version": "5.15.29",
+  "version": "5.15.30",
   "releaseDate": "2026-12-02",
-  "notes": "Show saved programme day names in workout history instead of internal identifiers.",
+  "notes": "Add men's and women's adapted Sinclair-style score to Big Three PRs.",
   "releaseNotes": [
-    "Workout history now displays the programme day name only",
-    "Legacy saved workouts with programme identifiers are displayed using their matching day name",
-    "New workouts store the readable day name"
+    "Added an adapted Sinclair-style Big Three score beside Bench, Squat and Deadlift PRs",
+    "Added a persistent men's or women's 2025–2028 coefficient selector",
+    "Score uses combined Big Three bests and the bodyweight record closest to the latest Big Three PR date",
+    "Score refreshes when workouts or bodyweight measurements are saved"
   ]
 }
