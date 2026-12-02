@@ -1,9 +1,11 @@
 {
   "app": "OVERLOAD",
-  "version": "5.15.18",
-  "releaseDate": "2026-11-26",
-  "notes": "Adds local-first device snapshot support for OVERLOAD native widgets and wearable integrations.",
+  "version": "5.15.19",
+  "releaseDate": "2026-12-03",
+  "notes": "Introduces the OVERLOAD Pro subscription preview and verified entitlement foundation.",
   "releaseNotes": [
+    "Introduced Free and OVERLOAD Pro subscription plan preview with approved test pricing",
+    "Added verified entitlement contract and bounded offline verification cache",
     "Merged AI coaching review into the daily coaching brief",
     "Kept AI programme generation inside the unified Coach experience"
   ]
