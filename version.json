@@ -1,11 +1,10 @@
 {
   "app": "OVERLOAD",
-  "version": "5.15.27",
-  "releaseDate": "2026-11-26",
-  "notes": "Fix programme deletion persistence and prevent deleted legacy routines reappearing.",
+  "version": "5.15.28",
+  "releaseDate": "2026-12-02",
+  "notes": "Fix Big Three personal records refreshing after saved workouts.",
   "releaseNotes": [
-    "Deleted routine-derived programmes are recorded so migration cannot recreate them",
-    "Programme deletion checks persistence success before refreshing the library",
-    "Completed workout history and source routine data are otherwise retained"
+    "Big Three records now refresh on every app render and after workout saves",
+    "Bench Press, Squat and Deadlift history and notification settings are preserved"
   ]
 }
