@@ -49,7 +49,7 @@ Feature gates must be implemented centrally and consistently. Never remove acces
 
 ### Recommended direction: RevenueCat for mobile entitlements
 
-Use RevenueCat as the initial subscription-management layer for iOS and Android, subject to account setup, pricing and fee review. Its Capacitor SDK supports the existing app technology and wraps Apple StoreKit and Google Play Billing. Use one entitlement identifier, overload_pro, and a single subscription group where possible.
+Use RevenueCat as the initial subscription-management layer for iOS and Android, subject to account setup, pricing and fee review. The native app currently uses Capacitor 7.4.3. RevenueCat's current Capacitor SDK v15 requires Capacitor 8, so do not install the latest major version blindly. Start by evaluating and pinning the Capacitor 7-compatible 10.3.x line (10.3.8 is the current candidate in the compatibility table), then verify the native iOS and Android builds before enabling billing. Plan a separate Capacitor 8 / RevenueCat SDK upgrade later. Use one entitlement identifier, overload_pro, and a single subscription group where possible.
 
 - iOS purchases must use Apple In-App Purchase for digital functionality sold in the app, subject to the current storefront rules and applicable entitlements.
 - Google Play distributed Android builds must use Google Play Billing for digital subscriptions unless a documented policy exception applies.
