@@ -13,7 +13,7 @@ The subscription must provide continuing value. Do not paywall a user's ability 
 
 ## 2. Proposed plans
 
-These are launch hypotheses in AUD, not final published prices.
+Founder-approved initial pricing test (3 December 2026): A$9.99 monthly and A$69.99 annually. These are test prices, not yet live store products or a validated willingness-to-pay result.
 
 | Plan | Proposed price | Role |
 |---|---:|---|
