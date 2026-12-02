@@ -422,6 +422,7 @@ input,select,textarea{max-width:100%;font-size:16px}
  <button data-tab="progress" data-icon="chart">Progress</button>
  <button data-tab="recovery" data-icon="recovery">Recovery</button>
  <button data-tab="coach" data-icon="activity">Coach</button>
+ <button data-tab="subscription" data-icon="chart">OVERLOAD Pro</button>
 </nav>
 
 <section class="view active" id="home">
@@ -685,6 +686,17 @@ input,select,textarea{max-width:100%;font-size:16px}
  </div></div>
 </section>
 
+<section class="view" id="subscription">
+ <div class="eyebrow">OVERLOAD MEMBERSHIP</div><h2>Train beyond the logbook.</h2>
+ <div class="hero"><div class="dashboard-kicker">OVERLOAD PRO / PERFORMANCE SYSTEM</div><h2 style="font-size:clamp(30px,5vw,46px)">MORE THAN<br>JUST TRACKING.</h2><p>Unlock deeper performance insights, personalised coaching and connected training tools. Your workouts and existing history stay yours.</p><span class="pill">SUBSCRIPTIONS COMING SOON</span></div>
+ <div class="grid two">
+  <div class="card"><div class="eyebrow">FREE</div><div class="metric">A$0</div><h3>Keep training</h3><ul><li>Workout logging and history</li><li>Programme creation and editing</li><li>Basic progress and body-weight records</li><li>Offline access and data export</li></ul><span class="small">Core training stays available without a subscription.</span></div>
+  <div class="card" style="border-color:var(--accent)"><div class="between"><div class="eyebrow">OVERLOAD PRO</div><span class="pill">BEST VALUE</span></div><div class="metric">A$9.99<span class="small"> / month</span></div><div class="small">or A$69.99 annually · approx. A$5.83/month</div><h3>Full performance system</h3><ul><li>Advanced strength and workload analytics</li><li>Big Three and strength-performance insights</li><li>Advanced nutrition and recovery trends</li><li>Personalised coaching tools</li><li>Cloud sync and wearable insights as released</li><li>Premium programmes and updates</li></ul><button class="btn" type="button" disabled aria-disabled="true">Subscriptions not yet available</button></div>
+ </div>
+ <div class="notice">Pricing is a proposed launch test in Australian dollars, not a live offer. Purchases will only be enabled after store products, verified entitlements, restore purchases and cancellation handling are tested. Your existing workout history and data export will remain accessible if Pro expires.</div>
+ <div class="card"><h3>Already subscribed?</h3><p>Purchase restoration and subscription management will appear here once store billing is connected.</p><button class="btn secondary" type="button" disabled aria-disabled="true">Restore purchases — coming soon</button></div>
+</section>
+
 <section class="view" id="settings">
  <div class="eyebrow">YOUR RECORDS</div><h2>Settings & backups</h2>
  <div class="card"><h3>Daily targets</h3><div class="formgrid">
@@ -728,6 +740,7 @@ input,select,textarea{max-width:100%;font-size:16px}
 <script src="./ai-coach-client.js?v=5.15.18"></script>
 <script src="./device-bridge.js?v=5.15.18"></script>
 <script src="./sync-engine.js?v=5.15.18"></script>
+<script src="./overload-entitlements.js"></script>
 <script>
 (() => {
 'use strict';
