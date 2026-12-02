@@ -65,7 +65,9 @@ The product promise:
 
 - Validate willingness to pay with beta interviews and a simple pricing test before building a complex billing system.
 - Test the proposed A$9.99 monthly and A$69.99 annual options; make the annual saving clear without hiding cancellation terms.
-- Decide whether a one-time purchase is a limited lifetime licence to the current offline feature set, while ongoing AI/cloud services require a subscription. Do not promise unlimited future AI usage for a one-off fee.
+- Adopt a subscription-first model: Free plus OVERLOAD Pro monthly and annual plans. Do not offer lifetime unlocks for ongoing AI, cloud or premium services. Keep access to existing workout history and data export available if a subscription expires.
+- Use the proposed A$9.99 monthly and A$69.99 annual prices as test hypotheses only; validate willingness to pay before publishing prices.
+- Follow the detailed subscription architecture, entitlement contract, launch gates and cost controls in [SUBSCRIPTION_BUSINESS_MODEL.md](SUBSCRIPTION_BUSINESS_MODEL.md).
 - Choose a payment provider and implement server-side entitlement verification, webhook signature checks, idempotency, refunds and cancellation handling.
 - Add account, entitlement, support and deletion flows only when the cloud service is ready.
 - Publish terms, privacy notice, refund/cancellation information and contact/support details. Obtain appropriate Australian legal and tax advice before public sale.
@@ -101,7 +103,8 @@ At A$69.99/year, 500 annual subscribers produce A$34,995 gross ARR before taxes,
 3. Improve first-run onboarding and the first-workout experience.
 4. Define the AI coaching data contract, privacy boundary, cost controls and deterministic fallback.
 5. Recruit and learn from the first 20–25 testers.
-6. Build paid entitlements only after the product's recurring value and service costs are understood.
+6. Validate the subscription tiers and pricing with beta users.
+7. Build paid entitlements only after the product's recurring value and service costs are understood.
 
 ## What not to do yet
 
