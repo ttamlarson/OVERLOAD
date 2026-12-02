@@ -1,10 +1,11 @@
 {
   "app": "OVERLOAD",
-  "version": "5.15.28",
+  "version": "5.15.29",
   "releaseDate": "2026-12-02",
-  "notes": "Fix Big Three personal records refreshing after saved workouts.",
+  "notes": "Show saved programme day names in workout history instead of internal identifiers.",
   "releaseNotes": [
-    "Big Three records now refresh on every app render and after workout saves",
-    "Bench Press, Squat and Deadlift history and notification settings are preserved"
+    "Workout history now displays the programme day name only",
+    "Legacy saved workouts with programme identifiers are displayed using their matching day name",
+    "New workouts store the readable day name"
   ]
 }
