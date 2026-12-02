@@ -406,7 +406,7 @@ input,select,textarea{max-width:100%;font-size:16px}
   .app{padding-left:clamp(22px,4vw,38px);padding-right:clamp(22px,4vw,38px)}
 }
 
-</style>
+.pr-sinclair{border-color:var(--accent);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 22%,transparent)}.pr-sinclair select{min-width:0;padding:8px 9px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);font:inherit;font-size:12px}.pr-sinclair .metric{color:var(--accent)}@media(max-width:520px){.pr-sinclair{display:block;padding:14px}.pr-sinclair .metric{margin:9px 0 4px;text-align:left}.pr-sinclair .pr-date{grid-column:auto}}</style>
 </head>
 <body>
 <div class="app">
@@ -1108,10 +1108,35 @@ function toast(s){$('toast').textContent=s;$('toast').classList.remove('hidden')
 function renderPersonalRecords(){
  const target=$('personalRecords');if(!target||!window.OverloadPR)return;
  const records=window.OverloadPR.calculate(state.workouts);
- target.innerHTML=window.OverloadPR.lifts.map(lift=>{
+ const liftCards=window.OverloadPR.lifts.map(lift=>{
   const record=records[lift.key];
   return `<div class="stat pr-lift ${record?'is-record':''}"><div class="small">${lift.label.toUpperCase()}</div><div class="metric">${record?esc(record.weight)+' kg':'—'}</div><div class="pr-date">${record?'Achieved '+dateText(record.date)+(record.reps?' · '+record.reps+' reps':''):'No record yet'}</div></div>`;
  }).join('');
+ const bestRecords=window.OverloadPR.lifts.map(lift=>records[lift.key]).filter(Boolean);
+ const total=bestRecords.length===3?bestRecords.reduce((sum,record)=>sum+record.weight,0):null;
+ const scoreDate=bestRecords.length===3?bestRecords.map(record=>record.date).filter(Boolean).sort().at(-1):'';
+ const weighIns=(Array.isArray(state.measurements)?state.measurements:[]).filter(m=>m&&m.date&&n(m.weight)>0);
+ const bodyweight=scoreDate?weighIns.reduce((best,m)=>Math.abs(new Date(m.date+'T12:00:00')-new Date(scoreDate+'T12:00:00'))<Math.abs(new Date(best.date+'T12:00:00')-new Date(scoreDate+'T12:00:00'))?m:best,weighIns[0]||null):null;
+ const sex=state.settings.prSinclairSex||'';
+ const constants={men:{A:0.700767819,b:201.159},women:{A:0.674107991,b:163.918}};
+ const selected=constants[sex];
+ const coefficient=selected&&bodyweight? (n(bodyweight.weight)>=selected.b?1:Math.pow(10,selected.A*Math.pow(Math.log10(n(bodyweight.weight)/selected.b),2))):null;
+ const score=total!==null&&coefficient!==null?total*coefficient:null;
+ target.innerHTML=liftCards+`<div class="stat pr-lift pr-sinclair">
+  <div class="small">ADAPTED SINCLAIR SCORE</div>
+  <div class="metric">${score===null?'—':score.toFixed(2)}</div>
+  <div class="pr-date">${total===null?'Log all three Big Three PRs':!bodyweight?'Add a bodyweight record':`Total ${total.toFixed(1)} kg · BW ${n(bodyweight.weight).toFixed(1)} kg`}</div>
+  <label class="small" for="prSinclairSex" style="display:block;margin-top:9px">COEFFICIENT</label>
+  <select id="prSinclairSex" aria-label="Sinclair coefficient set" style="width:100%;margin-top:4px">
+   <option value="" ${sex?'':'selected'}>Select category</option>
+   <option value="men" ${sex==='men'?'selected':''}>Men's</option>
+   <option value="women" ${sex==='women'?'selected':''}>Women's</option>
+  </select>
+  <div class="pr-date" style="margin-top:7px">${coefficient===null?'Choose a category and record bodyweight':`Coefficient ${coefficient.toFixed(4)} · ${bodyweight.date}`}</div>
+  <div class="pr-date">Big Three adaptation · 2025–2028 coefficients</div>
+ </div>`;
+ const sexSelect=$('prSinclairSex');
+ if(sexSelect)sexSelect.onchange=()=>{state.settings.prSinclairSex=sexSelect.value;persist();renderPersonalRecords()};
  const button=$('prNotify'),status=$('prNotificationStatus');if(!button||!status)return;
  const supported='Notification' in window,permission=supported?Notification.permission:'unsupported',enabled=!!state.settings.prNotifications;
  button.textContent=enabled?'Disable alerts':'Enable alerts';
