@@ -1,7 +1,7 @@
 /* EXRTN service worker — v1.0.0. */
 const CACHE_NAME = "exrtn-shell-1.0.0";
 const CACHE_PREFIX = "exrtn-shell-";
-const CORE = ["./","./index.html","./coach-engine.js","./muscle-map.js","./personal-records.js","./programme-templates.js","./backup-validation.js","./exrtn-migration.js","./ai-coach-client.js","./device-bridge.js","./sync-engine.js","./overload-entitlements.js","./update.js","./beta-feedback.js","./version.json","./manifest.webmanifest","./exrtn-icon.svg","./exrtn-icon.svg","./exrtn-icon.svg","./exrtn-icon.svg","./exrtn-icon.svg"];
+const CORE = ["./","./index.html","./coach-engine.js","./muscle-map.js","./personal-records.js","./programme-templates.js","./backup-validation.js","./exrtn-migration.js","./ai-coach-client.js","./device-bridge.js","./sync-engine.js","./overload-entitlements.js","./update.js","./beta-feedback.js","./version.json","./manifest.webmanifest","./exrtn-icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(CORE)));
 });
