@@ -8,7 +8,7 @@
 <meta name="overload-ai-endpoint" content="https://overload.ttamlarson.workers.dev/v1/coach">
 <link rel="manifest" href="./manifest.webmanifest?v=5.16.0">
 <link rel="icon" href="./exrtn-mark.svg?v=5.16.0" type="image/svg+xml">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=5.16.0">
+<link rel="apple-touch-icon" sizes="180x180" href="./exrtn-mark.svg?v=5.16.0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="EXRTN">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -1256,8 +1256,8 @@ async function notifyPersonalRecordAchievements(records){
  const title='EXERTION · NEW PERSONAL RECORD';
  const body=records.map(record=>record.label+' · '+record.weight+' kg'+(record.previous?' (+'+(record.weight-record.previous).toFixed(1)+' kg)':'')).join('\n');
  try{
-  if('serviceWorker' in navigator){const registration=await navigator.serviceWorker.getRegistration();if(registration&&typeof registration.showNotification==='function'){await registration.showNotification(title,{body,icon:'./icon.svg',badge:'./icon.svg',tag:'overload-pr-'+records.map(r=>r.key).join('-'),renotify:true});return}}
-  new Notification(title,{body,icon:'./icon.svg'});
+  if('serviceWorker' in navigator){const registration=await navigator.serviceWorker.getRegistration();if(registration&&typeof registration.showNotification==='function'){await registration.showNotification(title,{body,icon:'./exrtn-mark.svg',badge:'./exrtn-mark.svg',tag:'overload-pr-'+records.map(r=>r.key).join('-'),renotify:true});return}}
+  new Notification(title,{body,icon:'./exrtn-mark.svg'});
  }catch(error){console.warn('EXERTION PR notification unavailable',error)}
 }
 function dateText(d){return d?new Date(d+'T12:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'—'}
