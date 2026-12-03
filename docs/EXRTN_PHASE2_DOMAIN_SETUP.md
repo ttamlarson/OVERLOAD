@@ -1,7 +1,20 @@
 # EXRTN Phase 2 — Domain and isolated staging preparation
 
-**Proposed hostname:** `exrtn.com.au`  
+**Staging hostname:** `exrtn-staging.ttamlarson.workers.dev`  
+**Future production hostname:** `exrtn.ttamlarson.workers.dev` (not yet created)  
 **Status:** Prepared in source control only. Domain registration and live DNS availability are NOT confirmed. No production domain, DNS, Worker route, Pages custom domain or existing OVERLOAD installation has been changed.
+
+## Hosting decision — 3 December 2026
+
+Use the account-provided Cloudflare `workers.dev` hostname for the EXRTN staging build. The connected Cloudflare account has the `ttamlarson` Workers subdomain and the existing OVERLOAD Worker already uses it. No custom domain or domain purchase is needed for this staging phase.
+
+The staging hostname is a proposed target until a separate Worker named `exrtn-staging` is deployed and verified. It is not currently live. The existing `overload.ttamlarson.workers.dev` production Worker remains untouched.
+
+The EXRTN staging Worker config now allows only `https://exrtn-staging.ttamlarson.workers.dev` as the AI API origin. AI remains disabled in the staging config.
+
+## Optional custom domain later
+
+A branded custom domain such as `exrtn.com.au` can be considered later, after the legal registrant and trademark/domain eligibility are confirmed and a domain is added to Cloudflare. The prior availability investigation was inconclusive; do not assume it is available.
 
 ## Domain availability check — 3 December 2026
 
@@ -34,7 +47,7 @@ This branch now includes:
 - `exrtn-icon.svg`: initial vector icon concept for the new identity; final raster iOS/Android icon exports and design approval remain outstanding.
 - `wrangler.exrtn.jsonc`: separate Worker/Assets project configuration named `exrtn-staging`, with AI disabled and an EXRTN origin allow-list. It does not attach a custom domain or alter the existing `wrangler.jsonc`.
 
-## Deployment sequence after domain purchase and verification
+## Deployment sequence for Cloudflare workers.dev staging
 
 1. Register `exrtn.com.au` in the correct legal owner's name and confirm the registrant in auDA WHOIS.
 2. Add the domain to the intended Cloudflare account and follow the exact DNS/ownership instructions Cloudflare supplies. Do not guess A, AAAA, CNAME or nameserver values.
