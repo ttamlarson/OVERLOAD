@@ -709,6 +709,7 @@ input,select,textarea{max-width:100%;font-size:16px}
  <p>Records are stored locally in this browser. Export regularly and keep a copy in iCloud, Google Drive, or email so you can restore on another device.</p>
  <div class="row">
   <button class="btn" id="export">Export JSON backup</button>
+  <button class="btn secondary" id="exrtnMigrationExport">Prepare EXRTN migration package</button>
   <button class="btn secondary" id="copyBackup">Copy backup to clipboard</button>
   <label class="btn secondary" for="import">Import backup</label>
   <input class="hidden" id="import" type="file" accept=".json,application/json">
@@ -737,6 +738,7 @@ input,select,textarea{max-width:100%;font-size:16px}
 <script src="./personal-records.js?v=5.15.19"></script>
 <script src="./programme-templates.js?v=5.15.19"></script>
 <script src="./backup-validation.js?v=5.15.19"></script>
+<script src="./exrtn-migration.js?v=1"></script>
 <script src="./ai-coach-client.js?v=5.15.19"></script>
 <script src="./device-bridge.js?v=5.15.19"></script>
 <script src="./sync-engine.js?v=5.15.19"></script>
@@ -1775,11 +1777,31 @@ $('aiProgramGenerate').onclick=async()=>{
  finally{button.disabled=!state.settings.featureConsent}
 };
 $('export').onclick=()=>downloadBackup('overload-backup-'+today()+'.json');
+$('exrtnMigrationExport').onclick=async()=>{
+ const button=$('exrtnMigrationExport');
+ if(storageLoadError){toast('Existing data could not be read. Migration export is disabled to protect it.');return}
+ button.disabled=true;button.textContent='Preparing secure package…';
+ try{
+  const payload=backupPayload(state);
+  const pkg=await window.ExrtnMigration.buildPackage(payload);
+  const blob=new Blob([JSON.stringify(pkg,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='exrtn-migration-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();
+  window.setTimeout(()=>URL.revokeObjectURL(url),60000);
+  const c=pkg.migration.recordCounts;
+  toast('Migration package ready · '+c.workouts+' workouts · '+c.measurements+' measurements');
+ }catch(error){alert(error.message||'Could not prepare the migration package. Your saved data has not been changed.')}
+ finally{button.disabled=false;button.textContent='Prepare EXRTN migration package'}
+};
 $('import').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
  try{
   if(f.size>25*1024*1024)throw new Error('This backup is larger than 25 MB. Choose a smaller or uncompressed JSON backup.');
   const v=JSON.parse(await f.text());
+  if(v&&v.migration&&v.migration.format==='EXRTN_PWA_MIGRATION'){
+   const integrity=await window.ExrtnMigration.verifyPackage(v);
+   if(!integrity.valid)throw new Error(integrity.error);
+  }
   const validation=window.OverloadBackup?.validateBackup(v);
   if(!validation||!validation.valid)throw new Error(validation?.error||'Backup validation is unavailable. Update OVERLOAD before restoring.');
   if(confirm('Replace the records on this device with this backup? OVERLOAD will download a separate safety copy of your current records first.')){
