@@ -1110,8 +1110,8 @@ async function notifyPersonalRecordAchievements(records){
  const title='EXRTN · NEW PERSONAL RECORD';
  const body=records.map(record=>record.label+' · '+record.weight+' kg'+(record.previous?' (+'+(record.weight-record.previous).toFixed(1)+' kg)':'')).join('\n');
  try{
-  if('serviceWorker' in navigator){const registration=await navigator.serviceWorker.getRegistration();if(registration&&typeof registration.showNotification==='function'){await registration.showNotification(title,{body,icon:'./icon.svg',badge:'./icon.svg',tag:'overload-pr-'+records.map(r=>r.key).join('-'),renotify:true});return}}
-  new Notification(title,{body,icon:'./icon.svg'});
+  if('serviceWorker' in navigator){const registration=await navigator.serviceWorker.getRegistration();if(registration&&typeof registration.showNotification==='function'){await registration.showNotification(title,{body,icon:'./exrtn-icon.svg',badge:'./exrtn-icon.svg',tag:'overload-pr-'+records.map(r=>r.key).join('-'),renotify:true});return}}
+  new Notification(title,{body,icon:'./exrtn-icon.svg'});
  }catch(error){console.warn('OVERLOAD PR notification unavailable',error)}
 }
 function dateText(d){return d?new Date(d+'T12:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'—'}
