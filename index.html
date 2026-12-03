@@ -411,7 +411,34 @@ input,select,textarea{max-width:100%;font-size:16px}
   .app{padding-left:clamp(22px,4vw,38px);padding-right:clamp(22px,4vw,38px)}
 }
 
-.pr-sinclair{border-color:var(--accent);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 22%,transparent)}.pr-sinclair select{min-width:0;padding:8px 9px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);font:inherit;font-size:12px}.pr-sinclair .metric{color:var(--accent)}@media(max-width:520px){.pr-sinclair{display:block;padding:14px}.pr-sinclair .metric{margin:9px 0 4px;text-align:left}.pr-sinclair .pr-date{grid-column:auto}}</style>
+.pr-sinclair{border-color:var(--accent);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 22%,transparent)}.pr-sinclair select{min-width:0;padding:8px 9px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);font:inherit;font-size:12px}.pr-sinclair .metric{color:var(--accent)}@media(max-width:520px){.pr-sinclair{display:block;padding:14px}.pr-sinclair .metric{margin:9px 0 4px;text-align:left}.pr-sinclair .pr-date{grid-column:auto}}<style id="overload-pr-card-fit-v2">
+/* Big Three: give every card enough width and prevent words/units from splitting. */
+#personalRecords.pr-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+#personalRecords .pr-lift{min-width:0;max-width:100%;overflow:hidden}
+#personalRecords .pr-lift .small:first-child{white-space:nowrap;word-break:normal;overflow-wrap:normal;hyphens:none;letter-spacing:.12em;font-size:clamp(9px,1.8vw,11px)}
+#personalRecords .pr-lift .metric{min-width:0;white-space:nowrap;word-break:keep-all;overflow-wrap:normal;font-size:clamp(21px,3vw,30px);line-height:1.15}
+#personalRecords .pr-lift .pr-date{min-width:0;overflow-wrap:break-word;word-break:normal;line-height:1.5}
+#personalRecords .pr-sinclair{min-width:0;overflow:hidden}
+#personalRecords .pr-sinclair .small:first-child{display:block;white-space:normal;overflow-wrap:break-word;word-break:normal;line-height:1.45;font-size:clamp(9px,1.8vw,11px);letter-spacing:.12em}
+#personalRecords .pr-sinclair .metric{white-space:nowrap;overflow-wrap:normal;word-break:keep-all;font-size:clamp(25px,4vw,34px)}
+#personalRecords .pr-sinclair .pr-date{white-space:normal;overflow-wrap:break-word;word-break:normal;line-height:1.5}
+#personalRecords .pr-sinclair select{max-width:100%;width:100%;box-sizing:border-box}
+@media(max-width:600px){
+ #personalRecords.pr-grid{grid-template-columns:minmax(0,1fr)}
+ #personalRecords .pr-lift{grid-template-columns:minmax(0,1fr) auto;column-gap:14px;align-items:center;padding:14px}
+ #personalRecords .pr-lift .small:first-child{grid-column:1;min-width:0}
+ #personalRecords .pr-lift .metric{grid-column:2;grid-row:1/3;text-align:right;font-size:clamp(23px,6vw,29px)}
+ #personalRecords .pr-lift .pr-date{grid-column:1;max-width:100%}
+ #personalRecords .pr-sinclair{display:block;padding:14px}
+ #personalRecords .pr-sinclair .metric{text-align:left;margin:9px 0 5px}
+}
+@media(max-width:360px){
+ #personalRecords .pr-lift{column-gap:8px;padding:11px}
+ #personalRecords .pr-lift .metric{font-size:22px}
+ #personalRecords .pr-sinclair{padding:12px}
+}
+</style>
+</style>
 </head>
 <body>
 <div class="app">
