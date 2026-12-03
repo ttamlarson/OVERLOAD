@@ -2,13 +2,13 @@
 
 **Staging hostname:** `exrtn-staging.ttamlarson.workers.dev`  
 **Future production hostname:** `exrtn.ttamlarson.workers.dev` (not yet created)  
-**Status:** Prepared in source control only. Domain registration and live DNS availability are NOT confirmed. No production domain, DNS, Worker route, Pages custom domain or existing OVERLOAD installation has been changed.
+**Status:** EXRTN staging Worker deployed on Cloudflare `workers.dev`. No custom domain registration or DNS changes were made. Existing OVERLOAD production remains untouched.
 
 ## Hosting decision — 3 December 2026
 
 Use the account-provided Cloudflare `workers.dev` hostname for the EXRTN staging build. The connected Cloudflare account has the `ttamlarson` Workers subdomain and the existing OVERLOAD Worker already uses it. No custom domain or domain purchase is needed for this staging phase.
 
-The staging hostname is a proposed target until a separate Worker named `exrtn-staging` is deployed and verified. It is not currently live. The existing `overload.ttamlarson.workers.dev` production Worker remains untouched.
+The separate Worker named `exrtn-staging` has now been created and deployed. Cloudflare reports deployment `fea2ef76-41d4-4df9-b557-952658ec0c67` with 100% traffic on version `f1fb8642-8bce-4b47-be25-fe105037ecae`; its `workers.dev` route is enabled. The existing `overload.ttamlarson.workers.dev` production Worker remains untouched. A live browser/device smoke test is still outstanding.
 
 The EXRTN staging Worker config now allows only `https://exrtn-staging.ttamlarson.workers.dev` as the AI API origin. AI remains disabled in the staging config.
 
@@ -56,11 +56,22 @@ This branch now includes:
 5. Keep `overload.ttamlarson.workers.dev` and all current OVERLOAD URLs, service worker scope and storage keys live. No redirect or forced migration.
 6. Only after successful device and data-integrity testing, schedule a separately approved public launch. A custom domain can be attached later.
 
+## Deployment record — 3 December 2026
+
+- Worker: `exrtn-staging`
+- URL: `https://exrtn-staging.ttamlarson.workers.dev/`
+- Cloudflare deployment: `fea2ef76-41d4-4df9-b557-952658ec0c67`
+- Version: `f1fb8642-8bce-4b47-be25-fe105037ecae` (100% deployment traffic)
+- `workers.dev`: enabled; preview URLs: disabled
+- AI: disabled; provider credentials and rate-limit binding were not configured
+- App assets: bundled into this isolated staging Worker version; the checked-in Wrangler config also describes the repeatable Static Assets layout
+
 ## Explicit non-actions
 
 - No DNS records or nameservers changed.
 - No domain purchased or claimed.
 - No custom domain added to Cloudflare.
-- No Worker deployed from `wrangler.exrtn.jsonc` yet; the app shell is not yet fully staged for the new origin.
+- No production OVERLOAD Worker, domain, app, storage key, or installed PWA changed.
+- No redirects or user-data migration performed.
 - No change to the existing production `wrangler.jsonc`, production manifest, existing OVERLOAD app title, service-worker scope or local data key.
 - No redirect, data transfer, or user-facing migration launch.
