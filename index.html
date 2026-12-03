@@ -6,9 +6,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="overload-ai-endpoint" content="https://overload.ttamlarson.workers.dev/v1/coach">
-<link rel="manifest" href="./manifest.webmanifest?v=5.15.30">
-<link rel="icon" href="./exrtn-mark.svg?v=5.15.30" type="image/svg+xml">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=5.15.30">
+<link rel="manifest" href="./manifest.webmanifest?v=5.16.0">
+<link rel="icon" href="./exrtn-mark.svg?v=5.16.0" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=5.16.0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="EXRTN">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -766,13 +766,13 @@ input,select,textarea{max-width:100%;font-size:16px}
 <div id="toast" class="hidden" role="status"></div>
 
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-<script src="./muscle-map.js?v=5.15.30"></script>
+<script src="./muscle-map.js?v=5.16.0"></script>
 <script src="./coach-engine.js"></script>
-<script src="./personal-records.js?v=5.15.30"></script>
-<script src="./programme-templates.js?v=5.15.30"></script>
-<script src="./backup-validation.js?v=5.15.30"></script>
-<script src="./sync-client.js?v=5.15.30"></script>
-<script src="./ai-coach-client.js?v=5.15.30"></script>
+<script src="./personal-records.js?v=5.16.0"></script>
+<script src="./programme-templates.js?v=5.16.0"></script>
+<script src="./backup-validation.js?v=5.16.0"></script>
+<script src="./sync-client.js?v=5.16.0"></script>
+<script src="./ai-coach-client.js?v=5.16.0"></script>
 <script>
 (() => {
 'use strict';
@@ -973,7 +973,7 @@ async function startScanner(){
   }
   const overlay=$('scannerOverlay');
   overlay.classList.remove('hidden');
-  scanLocked=false;lastScannedProduct=null;scannerRunning=false;
+  scanLocked=false;lastScannedProduct=null;
   $('scanProductName').textContent='Point the camera at a product barcode.';
   $('scanProductMeta').textContent='';$('scanNutrition').innerHTML='';$('scanExtra').textContent='';
   $('scanAgain').disabled=true;$('useScannedProduct').disabled=true;
@@ -1064,8 +1064,9 @@ async function startScanner(){
 async function stopScanner(){
   const overlay=$('scannerOverlay');
   if(scannerRunning&&html5QrCode){
-    try{await html5QrCode.stop();scannerRunning=false}catch(e){console.warn('Scanner stop:',e)}
+    try{await html5QrCode.stop()}catch(e){console.warn('Scanner stop:',e)}
   }
+  scannerRunning=false;
   if(overlay)overlay.classList.add('hidden');
 }
 $('scanAgain').onclick=()=>{scanLocked=false;lastScannedProduct=null;$('scanAgain').disabled=true;$('useScannedProduct').disabled=true;setScannerStatus('Ready — point the camera at the next barcode.');$('scanProductName').textContent='Ready for next product';$('scanProductMeta').textContent='';$('scanNutrition').innerHTML='';$('scanExtra').textContent=''};
@@ -2280,7 +2281,7 @@ if(!storageLoadError)afterLocalPersist();
 setTimeout(syncOnStartup,1200);
 })();
 </script>
-<script src="./beta-feedback.js?v=5.15.30"></script>
+<script src="./beta-feedback.js?v=5.16.0"></script>
 <script src="./update.js"></script>
 <script>
 if ('serviceWorker' in navigator && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
