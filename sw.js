@@ -1,7 +1,7 @@
-/* OVERLOAD service worker — v5.15.19. */
-const CACHE_NAME = "overload-shell-5.15.19";
+/* OVERLOAD service worker — v5.15.20 migration-prep. */
+const CACHE_NAME = "overload-shell-5.15.20";
 const CACHE_PREFIX = "overload-shell-";
-const CORE = ["./","./index.html","./coach-engine.js","./muscle-map.js","./personal-records.js","./programme-templates.js","./backup-validation.js","./ai-coach-client.js","./device-bridge.js","./sync-engine.js","./overload-entitlements.js","./update.js","./beta-feedback.js","./version.json","./manifest.webmanifest","./icon.svg","./overload-mark.svg","./apple-touch-icon.png","./icon-192.png","./icon-512.png"];
+const CORE = ["./","./index.html","./coach-engine.js","./muscle-map.js","./personal-records.js","./programme-templates.js","./backup-validation.js","./exrtn-migration.js","./ai-coach-client.js","./device-bridge.js","./sync-engine.js","./overload-entitlements.js","./update.js","./beta-feedback.js","./version.json","./manifest.webmanifest","./icon.svg","./overload-mark.svg","./apple-touch-icon.png","./icon-192.png","./icon-512.png"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(CORE)));
 });

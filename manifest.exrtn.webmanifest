@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "EXRTN — Training & Performance",
+  "short_name": "EXRTN",
+  "description": "Strength training, workout tracking, progress and recovery.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#08090b",
+  "theme_color": "#08090b",
+  "icons": [
+    {
+      "src": "/exrtn-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
