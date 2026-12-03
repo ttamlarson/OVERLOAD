@@ -56,7 +56,8 @@
  async function decrypt(phrase,remote){
   const {encryptionKey}=await derive(phrase);
   const joined=Array.isArray(remote.chunks)?remote.chunks.join(''):'';
-  if(!joined||joined.length>180000*40)throw new Error('Cloud backup is empty or exceeds the supported size.');\n  const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64url(remote.iv)},encryptionKey,unb64url(joined));
+  if(!joined||joined.length>180000*40)throw new Error('Cloud backup is empty or exceeds the supported size.');
+  const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64url(remote.iv)},encryptionKey,unb64url(joined));
   const payload=JSON.parse(decoder.decode(clear));
   const validation=window.OverloadBackup?.validateBackup(payload);
   if(!validation?.valid)throw new Error(validation?.error||'Cloud backup failed integrity validation.');
