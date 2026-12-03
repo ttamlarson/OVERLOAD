@@ -49,19 +49,18 @@ This branch now includes:
 
 ## Deployment sequence for Cloudflare workers.dev staging
 
-1. Register `exrtn.com.au` in the correct legal owner's name and confirm the registrant in auDA WHOIS.
-2. Add the domain to the intended Cloudflare account and follow the exact DNS/ownership instructions Cloudflare supplies. Do not guess A, AAAA, CNAME or nameserver values.
-3. Deploy the EXRTN app to an isolated staging Worker/Pages project, not the current OVERLOAD production project.
-4. Test HTTPS, manifest, icon display, service-worker scope, offline behavior, CSP, API CORS and backup import on iOS Safari and Android Chrome.
-5. Build the full EXRTN app branding and ensure the new app reads/imports the verified migration package into its own origin only after user confirmation.
-6. Keep `overload.ttamlarson.workers.dev` and all current OVERLOAD URLs, service worker scope and storage keys live. No redirect or forced migration.
-7. Only after successful device and data-integrity testing, schedule a separately approved public launch.
+1. Complete the EXRTN-specific app shell: wire `manifest.exrtn.webmanifest`, `exrtn-icon.svg`, EXRTN title/metadata, and the staging AI endpoint into a separate staging build. Do not point the current production HTML at the new endpoint.
+2. Deploy the staging build as a separate Worker named `exrtn-staging` with Static Assets, using `wrangler.exrtn.jsonc`; do not reuse or overwrite the `overload` Worker.
+3. Verify `https://exrtn-staging.ttamlarson.workers.dev/` resolves and serves the EXRTN app over HTTPS.
+4. Test manifest, icon display, service-worker scope, offline behavior, CSP, API CORS and backup import on iOS Safari and Android Chrome.
+5. Keep `overload.ttamlarson.workers.dev` and all current OVERLOAD URLs, service worker scope and storage keys live. No redirect or forced migration.
+6. Only after successful device and data-integrity testing, schedule a separately approved public launch. A custom domain can be attached later.
 
 ## Explicit non-actions
 
 - No DNS records or nameservers changed.
 - No domain purchased or claimed.
 - No custom domain added to Cloudflare.
-- No Worker deployed from `wrangler.exrtn.jsonc`.
+- No Worker deployed from `wrangler.exrtn.jsonc` yet; the app shell is not yet fully staged for the new origin.
 - No change to the existing production `wrangler.jsonc`, production manifest, existing OVERLOAD app title, service-worker scope or local data key.
 - No redirect, data transfer, or user-facing migration launch.
