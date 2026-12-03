@@ -50,7 +50,8 @@
   const clear=encoder.encode(JSON.stringify(payload));
   const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},encryptionKey,clear);
   const encoded=b64url(new Uint8Array(cipher)),chunks=[];for(let i=0;i<encoded.length;i+=180000)chunks.push(encoded.slice(i,i+180000));
-  if(chunks.length>40)throw new Error('Your backup is too large for encrypted cloud sync. Export a local JSON backup as an additional copy.');\n  return {iv:b64url(iv),chunks};
+  if(chunks.length>40)throw new Error('Your backup is too large for encrypted cloud sync. Export a local JSON backup as an additional copy.');
+  return {iv:b64url(iv),chunks};
  }
  async function decrypt(phrase,remote){
   const {encryptionKey}=await derive(phrase);
