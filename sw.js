@@ -1,7 +1,7 @@
 /* OVERLOAD service worker — v5.16.0. */
 const CACHE_NAME = "overload-shell-5.16.0";
 const CACHE_PREFIX = "overload-shell-";
-const CORE = ["./","./index.html","./coach-engine.js","./muscle-map.js","./personal-records.js","./programme-templates.js","./backup-validation.js","./sync-client.js","./ai-coach-client.js","./update.js","./beta-feedback.js","./version.json","./manifest.webmanifest","./icon.svg","./exrtn-mark.svg","./apple-touch-icon.png","./icon-192.png","./icon-512.png"];
+const CORE = ["./","./index.html","./coach-engine.js","./muscle-map.js","./personal-records.js","./programme-templates.js","./backup-validation.js","./sync-client.js","./ai-coach-client.js","./update.js","./beta-feedback.js","./version.json","./manifest.webmanifest","./exrtn-mark.svg","./exrtn-mark.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(CORE)));
 });
