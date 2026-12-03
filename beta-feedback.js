@@ -1,7 +1,7 @@
 /* OVERLOAD beta feedback — opt-in, local-first, no analytics or workout-data access. */
 (() => {
 'use strict';
-const VERSION='5.15.30', ISSUE_BASE='https://github.com/ttamlarson/OVERLOAD/issues/new';
+const VERSION='5.16.0', ISSUE_BASE='https://github.com/ttamlarson/OVERLOAD/issues/new';
 const browserInfo=()=>{const ua=navigator.userAgent||'';const b=/Edg\//.test(ua)?'Edge':/Firefox\//.test(ua)?'Firefox':/CriOS\//.test(ua)?'Chrome (iOS)':/Chrome\//.test(ua)?'Chrome':/Safari\//.test(ua)?'Safari':'Other';const d=/iPhone|iPad|iPod/.test(ua)?'iOS':/Android/.test(ua)?'Android':/Windows/.test(ua)?'Windows':/Mac OS/.test(ua)?'macOS':'Other';return d+' · '+b};
 const style=document.createElement('style');
 style.textContent='\
@@ -49,10 +49,10 @@ const closeGuide=()=>guideBackdrop.classList.remove('open');
 $('ol-beta-guide-close').addEventListener('click',closeGuide);$('ol-beta-guide-done').addEventListener('click',closeGuide);
 guideBackdrop.addEventListener('click',e=>{if(e.target===guideBackdrop)closeGuide()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&guideBackdrop.classList.contains('open'))closeGuide()});
-const $=id=>document.getElementById(id);$('ol-beta-device').value='OVERLOAD v'+VERSION+' · '+browserInfo();
+const $=id=>document.getElementById(id);$('ol-beta-device').value='EXERTION v'+VERSION+' · '+browserInfo();
 const close=()=>{backdrop.classList.remove('open');launcher.focus()};
 const collect=()=>{const v=id=>$(id).value.trim();const kind=v('ol-beta-kind'),summary=v('ol-beta-summary');const body=['## OVERLOAD beta tester report','',
-'- **Type:** '+kind,'- **Task:** '+v('ol-beta-task'),'- **Ease rating:** '+(v('ol-beta-rating')||'Not rated'),'- **Impact:** '+v('ol-beta-impact'),'- **Tester:** '+(v('ol-beta-alias')||'Anonymous'),'- **App version:** '+VERSION,'- **Device / browser:** '+browserInfo(),'- **Submitted:** '+new Date().toISOString(),'','### Summary',summary,'','### Details',v('ol-beta-detail'),'','### Steps to reproduce',v('ol-beta-steps')||'Not provided','','---','Submitted voluntarily through the OVERLOAD in-app beta feedback form. No app records were attached.'].join('\n');return{kind,summary,body}};
+'- **Type:** '+kind,'- **Task:** '+v('ol-beta-task'),'- **Ease rating:** '+(v('ol-beta-rating')||'Not rated'),'- **Impact:** '+v('ol-beta-impact'),'- **Tester:** '+(v('ol-beta-alias')||'Anonymous'),'- **App version:** '+VERSION,'- **Device / browser:** '+browserInfo(),'- **Submitted:** '+new Date().toISOString(),'','### Summary',summary,'','### Details',v('ol-beta-detail'),'','### Steps to reproduce',v('ol-beta-steps')||'Not provided','','---','Submitted voluntarily through the EXERTION in-app beta feedback form. No app records were attached.'].join('\n');return{kind,summary,body}};
 const openIssue=()=>{if(!$('ol-beta-form').reportValidity()||!$('ol-beta-consent').checked)return;const report=collect(),bug=report.kind==='Bug report';const params=new URLSearchParams({template:bug?'bug-report.md':'beta-feedback.md',title:'[Beta '+(bug?'Bug':'Feedback')+'] '+report.summary,body:report.body});window.open(ISSUE_BASE+'?'+params.toString(),'_blank','noopener,noreferrer');close()};
 launcher.addEventListener('click',()=>{backdrop.classList.add('open');$('ol-beta-summary').focus()});$('ol-beta-close').addEventListener('click',close);$('ol-beta-cancel').addEventListener('click',close);
 backdrop.addEventListener('click',e=>{if(e.target===backdrop)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&backdrop.classList.contains('open'))close()});
