@@ -1,12 +1,12 @@
 {
-  "app": "OVERLOAD",
-  "version": "5.15.30",
-  "releaseDate": "2026-12-02",
-  "notes": "Add men's and women's adapted Sinclair-style score to Big Three PRs.",
+  "app": "EXERTION",
+  "version": "5.16.0",
+  "releaseDate": "2026-12-03",
+  "notes": "EXRTN / EXERTION rebrand and barcode scanner reliability improvements.",
   "releaseNotes": [
-    "Added an adapted Sinclair-style Big Three score beside Bench, Squat and Deadlift PRs",
-    "Added a persistent men's or women's 2025–2028 coefficient selector",
-    "Score uses combined Big Three bests and the bodyweight record closest to the latest Big Three PR date",
-    "Score refreshes when workouts or bodyweight measurements are saved"
+    "Rebranded the app surfaces to EXERTION with EXRTN home-screen identity",
+    "Updated the PWA manifest and SVG brand mark",
+    "Improved barcode scanning camera selection, camera permission guidance and retry handling",
+    "Expanded scanner support for EAN, UPC, Code 128, Code 39 and ITF product barcodes"
   ]
 }
