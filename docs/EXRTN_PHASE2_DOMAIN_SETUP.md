@@ -8,7 +8,7 @@
 
 Use the account-provided Cloudflare `workers.dev` hostname for the EXRTN staging build. The connected Cloudflare account has the `ttamlarson` Workers subdomain and the existing OVERLOAD Worker already uses it. No custom domain or domain purchase is needed for this staging phase.
 
-The separate Worker named `exrtn-staging` has now been created and deployed. Cloudflare reports deployment `fea2ef76-41d4-4df9-b557-952658ec0c67` with 100% traffic on version `f1fb8642-8bce-4b47-be25-fe105037ecae`; its `workers.dev` route is enabled. The existing `overload.ttamlarson.workers.dev` production Worker remains untouched. A live browser/device smoke test is still outstanding.
+The separate Worker named `exrtn-staging` has now been created and deployed. Cloudflare reports deployment `7d372cb7-996e-4fa2-b31c-1109e153e456` with 100% traffic on version `05208b68-217b-4864-a843-c3d1edb36df2`; its `workers.dev` route is enabled. The existing `overload.ttamlarson.workers.dev` production Worker remains untouched. Cloudflare confirms the deployment and workers.dev route are enabled. Automated public HTTP/device smoke testing could not be completed from this session; confirm the app in Safari/Chrome before relying on it.
 
 The EXRTN staging Worker config now allows only `https://exrtn-staging.ttamlarson.workers.dev` as the AI API origin. AI remains disabled in the staging config.
 
