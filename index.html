@@ -538,7 +538,6 @@ input,select,textarea{max-width:100%;font-size:16px}
   <div class="field"><label>Stress (1–5)</label><select id="stress"><option value="3">3 — Average</option><option value="1">1 — Very low</option><option value="2">2 — Low</option><option value="4">4 — High</option><option value="5">5 — Very high</option></select></div>
   <div class="field"><label>Soreness (1–5)</label><select id="soreness"><option value="3">3 — Average</option><option value="1">1 — Very low</option><option value="2">2 — Low</option><option value="4">4 — High</option><option value="5">5 — Very high</option></select></div>
   <div class="field"><label>Date</label><input id="rdate" type="date"></div>
-  <div class="field"><label>Body weight (kg) · optional</label><input id="rweight" type="number" min="1" max="500" step="0.1" inputmode="decimal" placeholder="e.g. 64.5"></div>
  </div><div class="field" style="margin-top:10px"><label>Notes</label><textarea id="rnotes" rows="2" placeholder="Fatigue, hydration, nightshift..."></textarea></div><button class="btn" id="saverecovery" style="margin-top:12px">Save check-in</button></div>
  </div></details>
  <details class="dash-section recovery-history" id="recoveryHistory">
@@ -1295,7 +1294,7 @@ function renderLifts(){
  $('liftlist').innerHTML=entries.length?entries.map(([name,records])=>{const latest=records.at(-1);return `<div class="listitem between"><div><strong>${esc(name)}</strong><div class="small">${dateText(latest.date)} · Reps ${esc(latest.reps||'—')}</div></div><strong>${latest.weight} kg</strong></div>`}).join(''):'<div class="empty">Save workouts to track your recent loads.</div>';
 }
  renderPersonalRecords();
-function renderRecovery(){const report=window.OverloadCoach.evaluate({workouts:state.workouts,recoveries:state.recoveries,foods:state.foods,settings:state.settings,today:today()});$('recoveryReadiness').textContent=report.readiness===null?'—':report.readiness+'/100';$('recoveryReadinessLabel').textContent=report.readiness===null?(report.recoveryAge===Infinity?'Log a recovery check-in to establish a baseline.':'Latest check-in is more than 3 days old.'):(report.readiness>=80?'Favourable recovery signals.':report.readiness>=60?'Some recovery flags — manage session effort.':'Several recovery flags — consider an easier day.');$('recoveryReadinessBar').style.width=(report.readiness===null?0:report.readiness)+'%';$('recoverylist').innerHTML=state.recoveries.length?[...state.recoveries].reverse().map(r=>'<div class="listitem"><div class="between"><strong>'+esc(dateText(r.date))+'</strong><span class="small">'+esc(r.sleep||'—')+' h sleep</span></div><div class="small">Energy '+esc(r.energy||'—')+'/5 · Stress '+esc(r.stress||'—')+'/5 · Soreness '+esc(r.soreness||'—')+'/5'+(r.weight?' · Body weight '+esc(r.weight)+' kg':'')+'</div>'+(r.notes?'<p class="small">'+esc(r.notes)+'</p>':'')+'<button class="iconbtn" data-recovery-del="'+esc(r.id||'')+'">Delete</button></div>').join(''):'<div class="empty">No recovery check-ins yet.</div>'}
+function renderRecovery(){const report=window.OverloadCoach.evaluate({workouts:state.workouts,recoveries:state.recoveries,foods:state.foods,settings:state.settings,today:today()});$('recoveryReadiness').textContent=report.readiness===null?'—':report.readiness+'/100';$('recoveryReadinessLabel').textContent=report.readiness===null?(report.recoveryAge===Infinity?'Log a recovery check-in to establish a baseline.':'Latest check-in is more than 3 days old.'):(report.readiness>=80?'Favourable recovery signals.':report.readiness>=60?'Some recovery flags — manage session effort.':'Several recovery flags — consider an easier day.');$('recoveryReadinessBar').style.width=(report.readiness===null?0:report.readiness)+'%';$('recoverylist').innerHTML=state.recoveries.length?[...state.recoveries].reverse().map(r=>'<div class="listitem"><div class="between"><strong>'+esc(dateText(r.date))+'</strong><span class="small">'+esc(r.sleep||'—')+' h sleep</span></div><div class="small">Energy '+esc(r.energy||'—')+'/5 · Stress '+esc(r.stress||'—')+'/5 · Soreness '+esc(r.soreness||'—')+'/5'+'</div>'+(r.notes?'<p class="small">'+esc(r.notes)+'</p>':'')+'<button class="iconbtn" data-recovery-del="'+esc(r.id||'')+'">Delete</button></div>').join(''):'<div class="empty">No recovery check-ins yet.</div>'}
 
 function renderCoach(){
  const report=window.OverloadCoach.evaluate({workouts:state.workouts,recoveries:state.recoveries,foods:state.foods,settings:state.settings,today:today()});
@@ -1780,13 +1779,9 @@ $('foodlist').onclick=e=>{
 $('savemeasure').onclick=()=>{const weight=$('weight').value,waist=$('waist').value;if(weight===''&&waist===''){toast('Enter weight or waist');return}state.measurements.push({id:id(),date:$('mdate').value||today(),weight:weight===''?'':n(weight),waist:waist===''?'':n(waist)});$('weight').value='';$('waist').value='';save();toast('Measurement saved')};
 $('measurelist').onclick=e=>{const b=e.target.closest('[data-measure-del]');if(b){state.measurements=state.measurements.filter(m=>m.id!==b.dataset.measureDel);save()}};
 $('saverecovery').onclick=()=>{
- const recoveryId=id(),date=$('rdate').value||today(),rawWeight=$('rweight').value.trim();
- const weight=rawWeight===''?'':n(rawWeight);
- if(rawWeight!==''&&(!Number.isFinite(weight)||weight<=0||weight>500)){toast('Enter a valid body weight in kg');return}
- const recovery={id:recoveryId,date,sleep:$('sleep').value,energy:$('energy').value,stress:$('stress').value,soreness:$('soreness').value,notes:$('rnotes').value.trim()};
- if(weight!==''){recovery.weight=weight;state.measurements.push({id:id(),recoveryId,date,weight,waist:'',source:'recovery'})}
+ const recovery={id:id(),date:$('rdate').value||today(),sleep:$('sleep').value,energy:$('energy').value,stress:$('stress').value,soreness:$('soreness').value,notes:$('rnotes').value.trim()};
  state.recoveries.push(recovery);
- $('rnotes').value='';$('rweight').value='';save();toast(weight!==''?'Check-in and body weight saved':'Check-in saved')
+ $('rnotes').value='';save();toast('Check-in saved')
 };
 $('recoverylist').onclick=e=>{const b=e.target.closest('[data-recovery-del]');if(b){state.recoveries=state.recoveries.filter(r=>r.id!==b.dataset.recoveryDel);save()}};
 $('savesettings').onclick=()=>{state.settings.calories=Math.max(1,n($('ctarget').value)||2800);state.settings.protein=Math.max(1,n($('ptarget').value)||130);state.settings.fatPercent=Math.min(50,Math.max(10,n($('fatpercent').value)||27));save();toast('Macro targets saved')};
