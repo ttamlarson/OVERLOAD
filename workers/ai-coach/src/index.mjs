@@ -177,7 +177,7 @@ export async function verifyAccessToken(token, env) {
 async function requirePremiumMembership(request, env) {
   const membershipToken = String(request.headers.get("X-OVERLOAD-Membership") || "").trim();
   if (membershipToken.length < 30 || membershipToken.length > 200) return { ok: false, status: 401, error: "Sign in to a verified OVERLOAD Premium account to use cloud services." };
-  const billingApi = String(env.BILLING_API_URL || "").replace(/\\/+$/, "");
+  const billingApi = String(env.BILLING_API_URL || "").replace(/\/+$/, "");
   if (!billingApi.startsWith("https://")) return { ok: false, status: 503, error: "Membership verification is not configured." };
   try {
     const fetcher = env.BILLING_FETCH || fetch;
@@ -284,7 +284,7 @@ export async function handleSyncRequest(request, env) {
   const allowedOrigin = String(env.OVERLOAD_ALLOWED_ORIGIN || "");
   if (!allowedOrigin || origin !== allowedOrigin) return json({ error: "Origin not allowed." }, 403);
   const cors = { "access-control-allow-origin": allowedOrigin, "vary": "Origin" };
-  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...cors, "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type, authorization", "access-control-max-age": "600" } });
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...cors, "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type, authorization, x-overload-membership", "access-control-max-age": "600" } });
   if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, cors);
   if (!env.SYNC_DB) return json({ error: "Encrypted sync storage is not configured." }, 503, cors);
   const membership = await requirePremiumMembership(request, env);
