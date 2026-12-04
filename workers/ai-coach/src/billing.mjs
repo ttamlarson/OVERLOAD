@@ -86,7 +86,7 @@ export async function handleBillingRequest(request,env){
         const sub=await fetch("https://api.stripe.com/v1/subscriptions/"+encodeURIComponent(obj.subscription),{headers:{authorization:"Bearer "+env.STRIPE_SECRET_KEY}});
         if(!sub.ok)throw new Error("Could not retrieve checkout subscription");
         await upsertSubscription(env.SYNC_DB,await sub.json(),obj.client_reference_id);
-      }else if(event.type==="customer.subscription.updated"||event.type==="customer.subscription.deleted"){
+      }else if(event.type==="customer.subscription.created"||event.type==="customer.subscription.updated"||event.type==="customer.subscription.deleted"){
         const customerId=typeof obj?.customer==="string"?obj.customer:obj?.customer?.id;
         const row=await env.SYNC_DB.prepare("SELECT user_id FROM exrtn_billing_customers WHERE stripe_customer_id=?").bind(customerId).first();
         if(row)await upsertSubscription(env.SYNC_DB,obj,row.user_id);
@@ -117,6 +117,8 @@ export async function handleBillingRequest(request,env){
     const priceId=body?.plan==="monthly"?env.STRIPE_PRICE_MONTHLY:body?.plan==="annual"?env.STRIPE_PRICE_ANNUAL:null;
     if(!priceId)return json({error:"Choose a valid subscription plan"},400,cors);
     if(!env.STRIPE_SECRET_KEY)return json({error:"Payments are not configured yet"},503,cors);
+    const active=await env.SYNC_DB.prepare("SELECT stripe_subscription_id FROM exrtn_subscriptions WHERE user_id=? AND status IN ('active','trialing') LIMIT 1").bind(user.id).first();
+    if(active)return json({error:"An active subscription already exists. Use Manage billing to change or cancel it."},409,cors);
     try{
       let customer=await env.SYNC_DB.prepare("SELECT stripe_customer_id FROM exrtn_billing_customers WHERE user_id=?").bind(user.id).first();
       let customerId=customer?.stripe_customer_id;
