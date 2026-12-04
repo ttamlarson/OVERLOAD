@@ -9,6 +9,12 @@ The isolated Worker at `workers/billing/src/index.mjs` owns customer identity an
 - Separate D1 databases: `overload-billing-staging` and `overload-billing-production`.
 - The app origin allow-list is currently `https://ttamlarson.github.io`.
 
+## Permanent owner Pro access
+
+The billing Worker supports a server-side `OWNER_ACCOUNT_EMAIL` variable. When it matches a signed-in account email (case-insensitive), the API returns `plan: owner`, `owner: true`, and `cloudServices: true`. The account receives the same Premium and cloud-service entitlements without a Stripe subscription. Checkout and billing-portal requests are explicitly rejected for the owner account. The AI/sync Worker accepts the owner entitlement only when it is returned by the authenticated billing API.
+
+Configure `OWNER_ACCOUNT_EMAIL` only on the billing Worker as a protected Worker secret/variable, using the exact email address of the owner's OVERLOAD account. Do not put the owner email in the PWA, repository source, or public configuration. Set it independently on staging and production after confirming the owner's account email. If it is absent, no account receives owner access. The owner email is not inferred from the GitHub repository owner.
+
 ## Required secrets and price configuration
 
 Set these as Worker secrets/vars in Cloudflare. Never commit their values:
