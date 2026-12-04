@@ -174,7 +174,7 @@ export async function verifyAccessToken(token, env) {
   }
 }
 
-async function requirePremiumMembership(request, env) {
+export async function requirePremiumMembership(request, env) {
   const membershipToken = String(request.headers.get("X-OVERLOAD-Membership") || "").trim();
   if (membershipToken.length < 30 || membershipToken.length > 200) return { ok: false, status: 401, error: "Sign in to a verified OVERLOAD Premium account to use cloud services." };
   const billingApi = String(env.BILLING_API_URL || "").replace(/\/+$/, "");
@@ -189,7 +189,7 @@ async function requirePremiumMembership(request, env) {
     if (response.status === 401) return { ok: false, status: 401, error: "Your OVERLOAD session has expired. Sign in again." };
     if (!response.ok) return { ok: false, status: 503, error: "Membership verification is temporarily unavailable. Try again later." };
     const entitlement = await response.json();
-    if (entitlement?.plan !== "premium" || entitlement?.cloudServices !== true) return { ok: false, status: 403, error: "An active Premium subscription is required for AI and encrypted cloud sync." };
+    if (!((entitlement?.plan === "premium" || entitlement?.owner === true) && entitlement?.cloudServices === true)) return { ok: false, status: 403, error: "An active Premium subscription or verified Owner Pro entitlement is required for AI and encrypted cloud sync." };
     return { ok: true, accountId: entitlement.accountId };
   } catch {
     return { ok: false, status: 503, error: "Membership verification is temporarily unavailable. Try again later." };
