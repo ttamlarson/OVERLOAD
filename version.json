@@ -1,12 +1,15 @@
 {
   "app": "OVERLOAD",
-  "version": "5.15.32",
+  "version": "5.15.33",
   "releaseDate": "2026-12-04",
-  "notes": "Add secure membership account service, billing controls and legal/support surfaces.",
+  "notes": "Enforce Premium membership on AI and encrypted cloud sync; forward signed-in membership tokens and refresh the PWA cache.",
   "releaseNotes": [
     "Added an isolated Cloudflare account and membership Worker with separate staging and production databases",
     "Added account registration, login, logout, entitlement lookup and safe account deletion",
     "Added monthly, annual and lifetime checkout routing with signed webhook handling; live payment requires Stripe credentials and price IDs",
-    "Added privacy, terms and support draft pages and CI coverage for the billing Worker"
+    "Added privacy, terms and support draft pages and CI coverage for the billing Worker",
+    "Added server-side Premium entitlement verification to AI coaching and encrypted cloud sync",
+    "Added membership token forwarding from the PWA and fail-closed handling when billing verification is unavailable",
+    "Bumped the PWA cache version so existing installs receive the membership security updates"
   ]
 }
