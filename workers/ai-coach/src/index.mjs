@@ -1,3 +1,4 @@
+import { handleBillingRequest } from "./billing.mjs";
 /**
  * OVERLOAD AI Coaching API
  *
@@ -331,6 +332,7 @@ export async function handleSyncRequest(request, env) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith("/v1/billing/")) return handleBillingRequest(request, env);
     if (url.pathname === "/v1/sync" || url.pathname === "/v1/sync/") {
       return handleSyncRequest(request, env);
     }
