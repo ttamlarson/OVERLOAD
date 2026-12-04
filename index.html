@@ -6,9 +6,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="overload-ai-endpoint" content="https://overload.ttamlarson.workers.dev/v1/coach">
-<link rel="manifest" href="./manifest.webmanifest?v=5.15.31">
-<link rel="icon" href="./overload-mark.svg?v=5.15.31" type="image/svg+xml">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=5.15.31">
+<link rel="manifest" href="./manifest.webmanifest?v=5.15.32">
+<link rel="icon" href="./overload-mark.svg?v=5.15.32" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=5.15.32">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="OVERLOAD">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -759,6 +759,7 @@ input,select,textarea{max-width:100%;font-size:16px}
  </div>
  <p class="small">Restoring replaces records on this device. OVERLOAD downloads a safety copy of your current records first.</p>
 </div>
+ <div class="card"><h3>Legal & support</h3><p><a href="./privacy.html">Privacy notice</a> · <a href="./terms.html">Terms of use</a> · <a href="./support.html">Support</a></p></div>
  <div class="card"><h3>Local storage</h3><p>Your primary records remain in this browser on this device. If encrypted cloud sync is enabled, a client-encrypted copy is also stored in Cloudflare and can be restored with your private recovery key. Anyone with access to your unlocked device and browser profile may access local records. Clearing browser data, private browsing cleanup, device loss or browser storage failure can still erase the local copy.</p><button class="btn danger" id="erase">Delete all app data</button></div>
 </section>
 <footer>OVERLOAD · BUILT UNDER PRESSURE.</footer>
@@ -776,13 +777,13 @@ input,select,textarea{max-width:100%;font-size:16px}
 <div id="toast" class="hidden" role="status"></div>
 
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-<script src="./muscle-map.js?v=5.15.31"></script>
+<script src="./muscle-map.js?v=5.15.32"></script>
 <script src="./coach-engine.js"></script>
-<script src="./personal-records.js?v=5.15.31"></script>
-<script src="./programme-templates.js?v=5.15.31"></script>
-<script src="./backup-validation.js?v=5.15.31"></script>
-<script src="./sync-client.js?v=5.15.31"></script>
-<script src="./ai-coach-client.js?v=5.15.31"></script>
+<script src="./personal-records.js?v=5.15.32"></script>
+<script src="./programme-templates.js?v=5.15.32"></script>
+<script src="./backup-validation.js?v=5.15.32"></script>
+<script src="./sync-client.js?v=5.15.32"></script>
+<script src="./ai-coach-client.js?v=5.15.32"></script>
 <script>
 (() => {
 'use strict';
@@ -2290,7 +2291,7 @@ try{renderProgrammeTemplates()}catch(error){console.error('OVERLOAD programme li
 if(!storageLoadError)afterLocalPersist();
 setTimeout(syncOnStartup,1200);
 
-const BILLING_API='https://overload-billing-staging.ttamlarson.workers.dev';
+const BILLING_API='https://overload-billing.ttamlarson.workers.dev';
 let overloadBillingToken=sessionStorage.getItem('overload_billing_token')||'';
 async function billingRequest(path,options={}){
  const response=await fetch(BILLING_API+path,{...options,headers:{'content-type':'application/json',...(overloadBillingToken?{authorization:'Bearer '+overloadBillingToken}:{}),...(options.headers||{})}});
@@ -2334,7 +2335,7 @@ refreshBilling();
 
 })();
 </script>
-<script src="./beta-feedback.js?v=5.15.31"></script>
+<script src="./beta-feedback.js?v=5.15.32"></script>
 <script src="./update.js"></script>
 <script>
 if ('serviceWorker' in navigator && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
