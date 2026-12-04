@@ -109,19 +109,20 @@ test("returns CORS preflight only for the configured origin", async () => {
   assert.equal(rejected.status, 403);
 });
 
-test("uses the Cloudflare client IP for rate limiting without requiring third-party Access cookies", async () => {
-  let rateLimitKey = "";
+test("requires verified EXRTN membership before AI rate limiting or provider use", async () => {
+  let rateLimitCalled = false;
   const response = await handleRequest(new Request("https://api.example/v1/coach", {
     method: "POST",
     headers: { Origin: "https://app.example", "cf-connecting-ip": "203.0.113.7" },
-    body: "{}"
+    body: JSON.stringify({ task: "weekly_review", consent: true, context: {} })
   }), {
     OVERLOAD_ALLOWED_ORIGIN: "https://app.example",
     AI_ENABLED: "true",
-    AI_RATE_LIMITER: { limit: async ({ key }) => { rateLimitKey = key; return { success: true }; } }
+    AI_RATE_LIMITER: { limit: async () => { rateLimitCalled = true; return { success: true }; } },
+    SYNC_DB: {}
   });
-  assert.equal(rateLimitKey, "ip:203.0.113.7");
-  assert.equal(response.status, 400);
+  assert.equal(response.status, 401);
+  assert.equal(rateLimitCalled, false);
 });
 
 
