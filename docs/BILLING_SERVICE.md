@@ -15,8 +15,8 @@ Set these as Worker secrets/vars in Cloudflare. Never commit their values:
 
 - `STRIPE_SECRET_KEY` — restricted Stripe secret key for checkout, portal and subscription cancellation.
 - `STRIPE_WEBHOOK_SECRET` — signing secret for the Worker webhook endpoint `/v1/billing/webhook`.
-- `STRIPE_PRICE_ID_MONTHLY` — A$9.99/month subscription price.
-- `STRIPE_PRICE_ID_ANNUAL` — A$69.99/year subscription price.
+- `STRIPE_PRICE_ID_MONTHLY` — agreed monthly subscription price.
+- `STRIPE_PRICE_ID_ANNUAL` — agreed annual subscription price.
 - `STRIPE_PRICE_ID_LIFETIME` — one-time lifetime licence for the current offline feature set only.
 - `RESEND_API_KEY` and `EMAIL_FROM` — email verification and password recovery delivery.
 
