@@ -13,7 +13,7 @@ async function loadClient() {
       ? { valid: true, error: "" } : { valid: false, error: "Invalid backup" };
   } } };
   const context = {
-    window, document: { querySelector: () => null }, crypto: webcrypto,
+    window, document: { querySelector: () => null }, crypto: webcrypto, sessionStorage: { getItem: key => key === 'overload_billing_token' ? 'billing-session-token-1234567890' : null },
     TextEncoder, TextDecoder, Uint8Array, Array, Date, Promise, JSON, Math, Object, String, Number, Error,
     btoa, atob, console, location: { href: "https://ttamlarson.github.io/OVERLOAD/" },
     fetch: async (url, options) => {
@@ -35,6 +35,7 @@ test("recovery keys are high entropy and are not transmitted to the sync API", a
   assert.equal(request.url, "/v1/sync");
   assert.notEqual(request.options.headers.authorization, "Bearer " + phrase);
   assert.match(request.options.headers.authorization, /^Bearer [a-f0-9]{64}$/);
+  assert.equal(request.options.headers['x-overload-membership'], 'billing-session-token-1234567890');
   const body = JSON.parse(request.options.body);
   assert.ok(Array.isArray(body.chunks) && body.chunks.length > 0);
   assert.equal(body.syncId.length, 64);
