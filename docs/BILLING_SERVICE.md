@@ -43,7 +43,7 @@ The production PWA membership card is wired to the production Worker; staging an
 
 ## Remaining launch blockers
 
-- The membership API can authenticate accounts and return plan entitlements, but premium enforcement is not yet wired server-side into the separate AI-coaching and encrypted-sync Workers. Do not enable live paid checkout until those service boundaries validate the membership token and entitlement on every request.
+- The combined AI/encrypted-sync Worker now checks the signed-in membership token against the billing API on every AI or cloud-sync request. Only an active `premium` plan with `cloudServices: true` is accepted; `lifetime` remains offline-only. The production Worker and client now pass the membership token through a dedicated header.
 - Email delivery is not active until Resend credentials and a verified sender address are configured.
 - Live Stripe credentials, monthly/annual/lifetime price IDs and webhook signing secret are not configured.
 - Physical iPhone camera-permission and scanner acceptance tests still need to be run on-device.
