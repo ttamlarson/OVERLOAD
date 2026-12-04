@@ -2305,11 +2305,12 @@ async function refreshBilling(){
  try{
   const data=await billingRequest('/v1/account/me');
   if(!data.user){overloadBillingToken='';sessionStorage.removeItem('overload_billing_token');$('billingPlan').textContent='FREE';billingMessage('Please sign in to your OVERLOAD account.');return}
-  $('billingPlan').textContent=String(data.user.plan||'free').toUpperCase();
-  $('billingLogout').disabled=false;$('billingPortal').disabled=data.user.plan==='free';
-  $('billingVerify').disabled=!!data.user.email_verified;
-  $('billingMonthly').disabled=!data.user.email_verified;$('billingAnnual').disabled=!data.user.email_verified;$('billingLifetime').disabled=!data.user.email_verified;
-  billingMessage('Signed in as '+data.user.email+'. Email '+(data.user.email_verified?'verified':'not verified')+'. Current membership: '+data.user.plan+'.');
+  const isOwner=data.user.owner===true||data.user.plan==='owner';
+  $('billingPlan').textContent=isOwner?'OWNER PRO':String(data.user.plan||'free').toUpperCase();
+  $('billingLogout').disabled=false;$('billingPortal').disabled=isOwner||data.user.plan==='free';
+  $('billingVerify').disabled=isOwner||!!data.user.email_verified;
+  $('billingMonthly').disabled=isOwner||!data.user.email_verified;$('billingAnnual').disabled=isOwner||!data.user.email_verified;$('billingLifetime').disabled=isOwner||!data.user.email_verified;
+  billingMessage(isOwner?'Owner account verified. OVERLOAD Pro is permanently unlocked on this account — no subscription or payment required.':'Signed in as '+data.user.email+'. Email '+(data.user.email_verified?'verified':'not verified')+'. Current membership: '+data.user.plan+'.');
  }catch(error){billingMessage(error.message)}
 }
 async function billingAuth(mode){
