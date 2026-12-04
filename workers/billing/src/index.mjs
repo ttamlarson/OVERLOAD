@@ -1,4 +1,4 @@
-const enc = new TextEncoder();
+// OVERLOAD account and billing API. Keep all payment secrets server-side.\nconst enc = new TextEncoder();
 const ORIGIN = "https://ttamlarson.github.io";
 const json = (data, status = 200, origin = ORIGIN) => new Response(JSON.stringify(data), {
   status,
@@ -172,7 +172,7 @@ export default {
     }
     if (url.pathname === "/v1/entitlement" && request.method === "GET") {
       const user = await account(request, env);
-      return user ? json({ entitled: user.plan === "premium", plan: user.plan, accountId: user.id }) : json({ entitled: false, plan: "anonymous" }, 401);
+      return user ? json({ entitled: ["premium", "lifetime"].includes(user.plan), cloudServices: user.plan === "premium", plan: user.plan, accountId: user.id }) : json({ entitled: false, plan: "anonymous" }, 401);
     }
     if (url.pathname === "/v1/billing/checkout" && request.method === "POST") {
       const user = await account(request, env); if (!user) return json({ error: "Sign in required." }, 401);
