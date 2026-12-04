@@ -3,6 +3,7 @@
  'use strict';
  const encoder=new TextEncoder(),decoder=new TextDecoder();
  const API=(()=>{const meta=document.querySelector('meta[name="overload-ai-endpoint"]');try{return meta?.content?new URL(meta.content,location.href).origin+'/v1/sync':'/v1/sync'}catch{return '/v1/sync'}})(),DB='overload-local-snapshots',STORE='snapshots';
+ const membershipHeaders=()=>{try{const value=sessionStorage.getItem('overload_billing_token')||'';return value?{'x-overload-membership':value}:{}}catch{return {}}};
  const b64url=bytes=>{let s='';for(const b of bytes)s+=String.fromCharCode(b);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
  const unb64url=value=>Uint8Array.from(atob(value.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(value.length/4)*4,'=')),c=>c.charCodeAt(0));
  const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
@@ -38,7 +39,7 @@
  }
  async function request(phrase,action,data={}){
   const {syncId,authToken}=await derive(phrase);
-  const response=await fetch(API,{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+authToken},body:JSON.stringify({action,syncId,...data}),cache:'no-store'});
+  const response=await fetch(API,{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+authToken,...membershipHeaders()},body:JSON.stringify({action,syncId,...data}),cache:'no-store'});
   const body=await response.json().catch(()=>({}));
   if(response.status===404&&action==='get')return null;
   if(response.status===409)throw Object.assign(new Error(body.error||'A newer cloud version exists. Resolve the sync conflict before uploading.'),{code:'CONFLICT',revision:body.revision});
