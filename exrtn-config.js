@@ -3,5 +3,5 @@
 window.EXRTN_CONFIG = Object.freeze({
   supabaseUrl: "",
   supabaseAnonKey: "",
-  billingApi: "https://overload.ttamlarson.workers.dev"
+  billingApi: "https://exrtn-billing-staging.ttamlarson.workers.dev"
 });
