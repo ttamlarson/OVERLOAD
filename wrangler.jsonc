@@ -11,14 +11,21 @@
     "binding": "ASSETS",
     "run_worker_first": [
       "/v1/coach*",
-      "/v1/sync*"
+      "/v1/sync*",
+      "/v1/billing*"
     ]
   },
   "vars": {
     "AI_ENABLED": "true",
     "AI_API_BASE_URL": "https://api.openai.com/v1/chat/completions",
     "AI_MODEL": "gpt-4o-mini",
-    "OVERLOAD_ALLOWED_ORIGIN": "https://ttamlarson.github.io"
+    "OVERLOAD_ALLOWED_ORIGIN": "https://ttamlarson.github.io",
+    "EXRTN_ALLOWED_ORIGIN": "https://ttamlarson.github.io",
+    "SUPABASE_URL": "https://YOUR_PROJECT.supabase.co",
+    "EXRTN_SUCCESS_URL": "https://ttamlarson.github.io/OVERLOAD/?billing=success",
+    "EXRTN_CANCEL_URL": "https://ttamlarson.github.io/OVERLOAD/?billing=cancelled",
+    "STRIPE_PRICE_MONTHLY": "price_REPLACE_MONTHLY",
+    "STRIPE_PRICE_ANNUAL": "price_REPLACE_ANNUAL"
   },
   "ratelimits": [
     {
