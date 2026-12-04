@@ -1,3 +1,4 @@
+import { handleBillingRequest, verifyUserToken } from "./billing.mjs";
 /**
  * OVERLOAD AI Coaching API
  *
@@ -183,6 +184,14 @@ export async function handleRequest(request, env) {
   if (new URL(request.url).pathname !== "/v1/coach") return json({ error: "Not found." }, 404, cors);
   if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, cors);
   if (env.AI_ENABLED !== "true") return json({ error: "AI coaching is not enabled yet." }, 503, cors);
+  const authHeader = request.headers.get("authorization") || "";
+  const member = authHeader.startsWith("Bearer ") ? await verifyUserToken(authHeader.slice(7).trim(), env) : null;
+  if (!member) return json({ error: "Sign in to an EXRTN account to use AI coaching." }, 401, cors);
+  if (!env.SYNC_DB) return json({ error: "Membership service is unavailable." }, 503, cors);
+  const entitlement = await env.SYNC_DB.prepare("SELECT status FROM exrtn_subscriptions WHERE user_id = ? ORDER BY updated_at DESC").bind(member.id).all();
+  if (!(entitlement.results || []).some(row => ["active", "trialing"].includes(row.status))) {
+    return json({ error: "An active EXRTN subscription is required for AI coaching." }, 402, cors);
+  }
   const length = Number(request.headers.get("content-length") || 0);
   if (length > MAX_BODY_BYTES) return json({ error: "Request is too large." }, 413, cors);
   // The PWA is hosted on GitHub Pages, so Cloudflare Access cookies are
@@ -331,6 +340,7 @@ export async function handleSyncRequest(request, env) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith("/v1/billing/")) return handleBillingRequest(request, env);
     if (url.pathname === "/v1/sync" || url.pathname === "/v1/sync/") {
       return handleSyncRequest(request, env);
     }
