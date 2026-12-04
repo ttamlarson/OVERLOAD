@@ -12,9 +12,10 @@ The deterministic browser coaching engine remains the offline baseline. This Wor
 
 ## Security boundary
 
-- The browser-to-Worker endpoint is public because iOS Safari blocks dependable third-party Cloudflare Access cookies between GitHub Pages and `workers.dev`. The Worker therefore enforces an exact `OVERLOAD_ALLOWED_ORIGIN` match and Cloudflare IP-keyed rate limiting (10 requests per minute). Origin checking is a browser boundary, not user authentication; non-browser clients can forge an Origin header, so provider spend limits and monitoring remain important.
+- The browser-to-Worker endpoint is cross-origin because iOS Safari blocks dependable third-party Cloudflare Access cookies between GitHub Pages and `workers.dev`. The Worker enforces an exact `OVERLOAD_ALLOWED_ORIGIN` match, Cloudflare IP-keyed rate limiting (10 requests per minute), and a signed-in OVERLOAD membership token in `X-OVERLOAD-Membership`. It calls the billing service for each request and requires `plan=premium` plus `cloudServices=true`; lifetime-only and free accounts are rejected. Origin checking is not user authentication; the membership check is the authorization boundary.
 - Provider credentials stay in Worker secrets; never place them in PWA JavaScript or local storage.
 - A Cloudflare Rate Limiting binding named `AI_RATE_LIMITER` is mandatory. Limits are keyed by `cf-connecting-ip`; requests without an IP share a fallback bucket.
+- `BILLING_API_URL` must point to the production billing Worker. Every AI and sync request forwards the signed-in membership token using `X-OVERLOAD-Membership`; the Worker fails closed if membership verification is unavailable.
 - Requests require an exact `OVERLOAD_ALLOWED_ORIGIN` match and are capped at 12 KB.
 - `AI_ENABLED` defaults to false. The endpoint refuses requests until explicitly enabled.
 - Only four bounded task types are accepted. The Worker builds a task-specific allow-listed context and drops unknown fields, free-form notes and raw food records.
@@ -40,7 +41,7 @@ The request intentionally excludes user identifiers, exact body measurements, fr
 
 Headers:
 - `Content-Type: application/json`
-- Browser requests use a normal cross-origin HTTPS POST; no Access cookie or reusable bearer token is required.
+- Browser requests use a normal cross-origin HTTPS POST and include `X-OVERLOAD-Membership` from the signed-in OVERLOAD account. No AI provider key is stored in the browser.
 
 Body:
 ```json
