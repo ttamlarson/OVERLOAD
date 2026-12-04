@@ -157,6 +157,19 @@ export default {
       const user = await account(request, env);
       return user ? json({ user: { id: user.id, email: user.email, plan: user.plan } }) : json({ user: null });
     }
+    if (url.pathname === "/v1/account/delete" && request.method === "POST") {
+      const user = await account(request, env); if (!user) return json({ error: "Sign in required." }, 401);
+      const b = await body(request); if (b?.confirmation !== "DELETE") return json({ error: "Type DELETE to confirm." }, 400);
+      if (user.stripe_customer_id) {
+        if (!env.STRIPE_SECRET_KEY) return json({ error: "Billing must be safely disconnected before deletion." }, 503);
+        try {
+          const subs = await stripe(env.STRIPE_SECRET_KEY, "subscriptions?customer=" + encodeURIComponent(user.stripe_customer_id) + "&status=all&limit=100");
+          for (const sub of subs.data || []) if (["active","trialing","past_due","unpaid"].includes(sub.status)) await stripe(env.STRIPE_SECRET_KEY, "subscriptions/" + sub.id, "DELETE");
+        } catch (error) { console.error("OVERLOAD billing cancellation failed", String(error?.message || error)); return json({ error: "Could not confirm cancellation. Account has not been deleted." }, 502); }
+      }
+      await env.BILLING_DB.prepare("DELETE FROM accounts WHERE id=?").bind(user.id).run();
+      return json({ ok: true, message: "Account deleted." });
+    }
     if (url.pathname === "/v1/entitlement" && request.method === "GET") {
       const user = await account(request, env);
       return user ? json({ entitled: user.plan === "premium", plan: user.plan, accountId: user.id }) : json({ entitled: false, plan: "anonymous" }, 401);
