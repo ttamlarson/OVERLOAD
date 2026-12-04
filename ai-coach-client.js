@@ -1,6 +1,6 @@
 /* OVERLOAD AI coaching client.
  * The endpoint is a deployment-time setting in index.html metadata.
- * No provider key or reusable bearer token belongs in this browser module.
+ * Membership bearer tokens are read from sessionStorage and sent only to the first-party Worker.
  */
 (() => {
   'use strict';
@@ -150,7 +150,7 @@
       credentials: 'include',
       cache: 'no-store',
       referrerPolicy: 'no-referrer',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', ...membershipHeaders() },
       body: JSON.stringify({ task: 'weekly_review', consent: true, context })
     });
     let payload = {};
