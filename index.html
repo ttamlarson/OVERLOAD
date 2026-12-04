@@ -739,6 +739,16 @@ input,select,textarea{max-width:100%;font-size:16px}
  <div class="notice" id="syncStatus" role="status" aria-live="polite">Encrypted sync is off. Generate a recovery key to enable it. Keep that key somewhere private; it is required to recover your records on another device.</div>
  <p class="small">The server stores encrypted backup blobs only. Each update is revision-checked to prevent silent overwrites, and up to 20 previous cloud versions are retained. Losing your recovery key means the cloud backup cannot be decrypted.</p>
 </div>
+ <div class="card" id="overloadAccountCard">
+  <div class="between"><div><h3>OVERLOAD account & membership</h3><p class="small">Create an account to manage your membership. Your training records remain local-first and encrypted sync stays separately controlled.</p></div><span class="pill" id="billingPlan">FREE</span></div>
+  <div class="formgrid">
+   <div class="field"><label for="billingEmail">Email</label><input id="billingEmail" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com"></div>
+   <div class="field"><label for="billingPassword">Password</label><input id="billingPassword" type="password" autocomplete="current-password" minlength="10" maxlength="128" placeholder="At least 10 characters"></div>
+  </div>
+  <div class="row" style="margin-top:10px"><button class="btn" id="billingRegister">Create account</button><button class="btn secondary" id="billingLogin">Sign in</button><button class="btn secondary" id="billingLogout">Sign out</button></div>
+  <div class="row" style="margin-top:10px"><button class="btn" id="billingMonthly">Premium monthly</button><button class="btn" id="billingAnnual">Premium annual</button><button class="btn secondary" id="billingLifetime">Lifetime offline</button><button class="btn secondary" id="billingPortal">Manage billing</button></div>
+  <div class="notice" id="billingStatus" role="status" aria-live="polite">No account is signed in. Core workout logging remains available.</div>
+ </div>
  <div class="card"><h3>Backup & restore</h3>
  <p>Export a portable JSON backup and keep a separate copy in iCloud, Google Drive, or another secure location.</p>
  <div class="row">
@@ -2279,6 +2289,48 @@ try{render()}catch(error){console.error('OVERLOAD general render failed',error)}
 try{renderProgrammeTemplates()}catch(error){console.error('OVERLOAD programme library render failed',error)}
 if(!storageLoadError)afterLocalPersist();
 setTimeout(syncOnStartup,1200);
+
+const BILLING_API='https://overload-billing-staging.ttamlarson.workers.dev';
+let overloadBillingToken=sessionStorage.getItem('overload_billing_token')||'';
+async function billingRequest(path,options={}){
+ const response=await fetch(BILLING_API+path,{...options,headers:{'content-type':'application/json',...(overloadBillingToken?{authorization:'Bearer '+overloadBillingToken}:{}),...(options.headers||{})}});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.error||'Membership service request failed.');
+ return data;
+}
+function billingMessage(message){$('billingStatus').textContent=message}
+async function refreshBilling(){
+ if(!overloadBillingToken){$('billingPlan').textContent='FREE';$('billingLogout').disabled=true;$('billingPortal').disabled=true;return}
+ try{
+  const data=await billingRequest('/v1/account/me');
+  if(!data.user){overloadBillingToken='';sessionStorage.removeItem('overload_billing_token');$('billingPlan').textContent='FREE';billingMessage('Please sign in to your OVERLOAD account.');return}
+  $('billingPlan').textContent=String(data.user.plan||'free').toUpperCase();
+  $('billingLogout').disabled=false;$('billingPortal').disabled=data.user.plan==='free';
+  billingMessage('Signed in as '+data.user.email+'. Current membership: '+data.user.plan+'.');
+ }catch(error){billingMessage(error.message)}
+}
+async function billingAuth(mode){
+ const email=$('billingEmail').value.trim(),password=$('billingPassword').value;
+ try{
+  const data=await billingRequest('/v1/account/'+mode,{method:'POST',body:JSON.stringify({email,password})});
+  overloadBillingToken=data.token;sessionStorage.setItem('overload_billing_token',data.token);
+  $('billingPassword').value='';await refreshBilling();
+ }catch(error){billingMessage(error.message)}
+}
+async function billingCheckout(){
+ if(!overloadBillingToken){billingMessage('Create an account or sign in first.');return}
+ try{const data=await billingRequest('/v1/billing/checkout',{method:'POST',body:JSON.stringify({interval:'monthly'})});location.href=data.url}
+ catch(error){billingMessage(error.message)}
+}
+$('billingRegister').onclick=()=>billingAuth('register');
+$('billingLogin').onclick=()=>billingAuth('login');
+$('billingLogout').onclick=async()=>{try{await billingRequest('/v1/account/logout',{method:'POST'})}catch(_){}overloadBillingToken='';sessionStorage.removeItem('overload_billing_token');await refreshBilling();billingMessage('Signed out. Your local training records are unchanged.')};
+$('billingMonthly').onclick=()=>billingCheckout();
+$('billingAnnual').onclick=()=>billingCheckout();
+$('billingLifetime').onclick=()=>billingCheckout();
+$('billingPortal').onclick=async()=>{try{const data=await billingRequest('/v1/billing/portal',{method:'POST'});location.href=data.url}catch(error){billingMessage(error.message)}};
+refreshBilling();
+
 })();
 </script>
 <script src="./beta-feedback.js?v=5.15.31"></script>
