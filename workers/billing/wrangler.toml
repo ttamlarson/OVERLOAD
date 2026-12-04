@@ -1,0 +1,18 @@
+name = "overload-billing-staging"
+main = "src/index.mjs"
+compatibility_date = "2026-12-04"
+workers_dev = true
+[observability]
+enabled = true
+[[d1_databases]]
+binding = "BILLING_DB"
+database_name = "overload-billing-staging"
+database_id = "88f83caa-77ef-4830-aec2-0a64f8799680"
+
+[env.production]
+name = "overload-billing"
+workers_dev = true
+[[env.production.d1_databases]]
+binding = "BILLING_DB"
+database_name = "overload-billing-production"
+database_id = "ae2f3fd0-37c7-4fe2-a120-57e12c6d67bf"
