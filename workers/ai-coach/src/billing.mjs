@@ -104,6 +104,14 @@ export async function handleBillingRequest(request,env){
     const active=(rows.results||[]).find(x=>["active","trialing"].includes(x.status));
     return json({plan:active?"subscription":"free",subscription:active||null},200,cors);
   }
+  if(path==="/v1/billing/portal"&&request.method==="POST"){
+    const customer=await env.SYNC_DB.prepare("SELECT stripe_customer_id FROM exrtn_billing_customers WHERE user_id=?").bind(user.id).first();
+    if(!customer?.stripe_customer_id)return json({error:"No billing customer is linked to this account"},404,cors);
+    try{
+      const portal=await stripeRequest(env,"billing_portal/sessions",{customer:customer.stripe_customer_id,return_url:env.EXRTN_SUCCESS_URL});
+      return json({url:portal.url},200,cors);
+    }catch{return json({error:"Could not open billing management"},502,cors)}
+  }
   if(path==="/v1/billing/checkout"&&request.method==="POST"){
     let body;try{body=await request.json()}catch{return json({error:"Invalid request"},400,cors)}
     const priceId=body?.plan==="monthly"?env.STRIPE_PRICE_MONTHLY:body?.plan==="annual"?env.STRIPE_PRICE_ANNUAL:null;
