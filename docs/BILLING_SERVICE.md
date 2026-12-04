@@ -40,3 +40,10 @@ Sessions are opaque bearer tokens; only SHA-256 hashes are stored in D1. Passwor
 - Lifetime: current offline feature set only; it does not include unlimited ongoing AI or cloud operating costs.
 
 The UI membership card is currently wired to the staging Worker. Switch it to the production Worker only after staging acceptance and Stripe/email configuration.
+
+## Remaining launch blockers
+
+- The membership API can authenticate accounts and return plan entitlements, but premium enforcement is not yet wired server-side into the separate AI-coaching and encrypted-sync Workers. Do not enable live paid checkout until those service boundaries validate the membership token and entitlement on every request.
+- Account email verification and password recovery are not active in this Worker release.
+- Live Stripe credentials, monthly/annual/lifetime price IDs and webhook signing secret are not configured.
+- Physical iPhone camera-permission and scanner acceptance tests still need to be run on-device.
