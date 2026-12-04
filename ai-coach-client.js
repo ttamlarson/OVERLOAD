@@ -4,7 +4,8 @@
  */
 (() => {
   'use strict';
-  const membershipHeaders = () => { try { const value = sessionStorage.getItem('overload_billing_token') || ''; return value ? { 'x-overload-membership': value } : {}; } catch { return {}; } };\n  const endpoint = () => {
+  const membershipHeaders = () => { try { const value = sessionStorage.getItem('overload_billing_token') || ''; return value ? { 'x-overload-membership': value } : {}; } catch { return {}; } };
+  const endpoint = () => {
     const node = document.querySelector('meta[name="overload-ai-endpoint"]');
     return node ? String(node.content || '').trim() : '';
   };
