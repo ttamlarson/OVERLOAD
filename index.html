@@ -2176,6 +2176,7 @@ $('foodlib').onchange=()=>{
 $('lookupBarcode').onclick=()=>{if(!state.settings.featureConsent){toast('Enable AI and camera features in Coach first');return}lookupBarcode($('fbarcode').value)};
 $('fbarcode').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); lookupBarcode($('fbarcode').value); }});
 $('scanBarcode').onclick=()=>startScanner();
+$('retryScanner').onclick=()=>startScanner();
 $('closeScanner').onclick=()=>stopScanner();
 $('useScannedProduct').onclick=()=>{if(!lastScannedProduct)return;stopScanner();toast('Review the loaded food details, then add food')};
 
