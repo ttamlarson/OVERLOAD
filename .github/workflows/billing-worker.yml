@@ -1,0 +1,24 @@
+name: OVERLOAD Billing Worker CI
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'workers/billing/**'
+      - '.github/workflows/billing-worker.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'workers/billing/**'
+      - '.github/workflows/billing-worker.yml'
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check Worker syntax
+        run: node --check workers/billing/src/index.mjs
+      - name: Run Worker tests
+        run: node --test workers/billing/test/*.test.mjs
