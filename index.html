@@ -746,7 +746,7 @@ input,select,textarea{max-width:100%;font-size:16px}
    <div class="field"><label for="billingPassword">Password</label><input id="billingPassword" type="password" autocomplete="current-password" minlength="10" maxlength="128" placeholder="At least 10 characters"></div>
   </div>
   <div class="row" style="margin-top:10px"><button class="btn" id="billingRegister">Create account</button><button class="btn secondary" id="billingLogin">Sign in</button><button class="btn secondary" id="billingLogout">Sign out</button></div>
-  <div class="row" style="margin-top:10px"><button class="btn" id="billingMonthly">Premium monthly</button><button class="btn" id="billingAnnual">Premium annual</button><button class="btn secondary" id="billingLifetime">Lifetime offline</button><button class="btn secondary" id="billingPortal">Manage billing</button></div>
+  <div class="row" style="margin-top:10px"><button class="btn" id="billingMonthly">Premium monthly</button><button class="btn" id="billingAnnual">Premium annual</button><button class="btn secondary" id="billingLifetime">Lifetime offline</button><button class="btn secondary" id="billingPortal">Manage billing</button><button class="btn danger" id="billingDelete">Delete account</button></div>
   <div class="notice" id="billingStatus" role="status" aria-live="polite">No account is signed in. Core workout logging remains available.</div>
  </div>
  <div class="card"><h3>Backup & restore</h3>
@@ -2317,18 +2317,19 @@ async function billingAuth(mode){
   $('billingPassword').value='';await refreshBilling();
  }catch(error){billingMessage(error.message)}
 }
-async function billingCheckout(){
+async function billingCheckout(interval){
  if(!overloadBillingToken){billingMessage('Create an account or sign in first.');return}
- try{const data=await billingRequest('/v1/billing/checkout',{method:'POST',body:JSON.stringify({interval:'monthly'})});location.href=data.url}
+ try{const data=await billingRequest('/v1/billing/checkout',{method:'POST',body:JSON.stringify({interval})});location.href=data.url}
  catch(error){billingMessage(error.message)}
 }
 $('billingRegister').onclick=()=>billingAuth('register');
 $('billingLogin').onclick=()=>billingAuth('login');
 $('billingLogout').onclick=async()=>{try{await billingRequest('/v1/account/logout',{method:'POST'})}catch(_){}overloadBillingToken='';sessionStorage.removeItem('overload_billing_token');await refreshBilling();billingMessage('Signed out. Your local training records are unchanged.')};
-$('billingMonthly').onclick=()=>billingCheckout();
-$('billingAnnual').onclick=()=>billingCheckout();
-$('billingLifetime').onclick=()=>billingCheckout();
+$('billingMonthly').onclick=()=>billingCheckout('monthly');
+$('billingAnnual').onclick=()=>billingCheckout('annual');
+$('billingLifetime').onclick=()=>billingCheckout('lifetime');
 $('billingPortal').onclick=async()=>{try{const data=await billingRequest('/v1/billing/portal',{method:'POST'});location.href=data.url}catch(error){billingMessage(error.message)}};
+$('billingDelete').onclick=async()=>{const confirmation=prompt('This permanently deletes your OVERLOAD account. Type DELETE to confirm.');if(confirmation!=='DELETE')return;try{const data=await billingRequest('/v1/account/delete',{method:'POST',body:JSON.stringify({confirmation})});overloadBillingToken='';sessionStorage.removeItem('overload_billing_token');billingMessage(data.message);await refreshBilling()}catch(error){billingMessage(error.message)}};
 refreshBilling();
 
 })();
