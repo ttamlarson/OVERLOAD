@@ -120,7 +120,7 @@ export default {
     if (url.pathname === "/v1/account/register" && request.method === "POST") {
       const b = await body(request); if (!b) return json({ error: "Invalid request." }, 400);
       const email = String(b.email || "").trim().toLowerCase(), password = String(b.password || "");
-      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254) return json({ error: "Enter a valid email address." }, 400);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return json({ error: "Enter a valid email address." }, 400);
       if (password.length < 10 || password.length > 128) return json({ error: "Password must be 10–128 characters." }, 400);
       const id = crypto.randomUUID(), pw = await hashPassword(password);
       try {
