@@ -113,10 +113,12 @@ test("uses the Cloudflare client IP for rate limiting without requiring third-pa
   let rateLimitKey = "";
   const response = await handleRequest(new Request("https://api.example/v1/coach", {
     method: "POST",
-    headers: { Origin: "https://app.example", "cf-connecting-ip": "203.0.113.7" },
+    headers: { Origin: "https://app.example", "cf-connecting-ip": "203.0.113.7", "X-OVERLOAD-Membership": "membership-session-token-12345678901234567890" },
     body: "{}"
   }), {
     OVERLOAD_ALLOWED_ORIGIN: "https://app.example",
+    BILLING_API_URL: "https://billing.example",
+    BILLING_FETCH: async () => new Response(JSON.stringify({ plan: "premium", cloudServices: true }), { status: 200, headers: { "content-type": "application/json" } }),
     AI_ENABLED: "true",
     AI_RATE_LIMITER: { limit: async ({ key }) => { rateLimitKey = key; return { success: true }; } }
   });
@@ -157,6 +159,7 @@ test("encrypted sync preflight allows only the configured application origin", a
   assert.equal(response.status, 204);
   assert.equal(response.headers.get("access-control-allow-origin"), "https://ttamlarson.github.io");
   assert.match(response.headers.get("access-control-allow-headers"), /authorization/i);
+  assert.match(response.headers.get("access-control-allow-headers"), /x-overload-membership/i);
 });
 
 test("encrypted sync requires a valid derived credential", async () => {
@@ -164,4 +167,26 @@ test("encrypted sync requires a valid derived credential", async () => {
     method: "POST", headers: { Origin: "https://ttamlarson.github.io", "content-type": "application/json" }, body: JSON.stringify({ action: "get", syncId: "a".repeat(64) })
   }), { OVERLOAD_ALLOWED_ORIGIN: "https://ttamlarson.github.io", SYNC_DB: {} });
   assert.equal(response.status, 401);
+});
+
+test("AI requires an active Premium entitlement and rejects lifetime-only accounts", async () => {
+  const response = await handleRequest(new Request("https://api.example/v1/coach", {
+    method: "POST", headers: { Origin: "https://app.example", "X-OVERLOAD-Membership": "membership-session-token-12345678901234567890" }, body: "{}"
+  }), {
+    OVERLOAD_ALLOWED_ORIGIN: "https://app.example", AI_ENABLED: "true",
+    BILLING_API_URL: "https://billing.example",
+    BILLING_FETCH: async () => new Response(JSON.stringify({ plan: "lifetime", cloudServices: false }), { status: 200 })
+  });
+  assert.equal(response.status, 403);
+});
+
+test("encrypted sync requires an active Premium entitlement", async () => {
+  const response = await handleSyncRequest(new Request("https://worker.example/v1/sync", {
+    method: "POST", headers: { Origin: "https://ttamlarson.github.io", Authorization: "Bearer " + "a".repeat(64), "X-OVERLOAD-Membership": "membership-session-token-12345678901234567890" },
+    body: JSON.stringify({ action: "get", syncId: "a".repeat(64) })
+  }), {
+    OVERLOAD_ALLOWED_ORIGIN: "https://ttamlarson.github.io", SYNC_DB: {}, BILLING_API_URL: "https://billing.example",
+    BILLING_FETCH: async () => new Response(JSON.stringify({ plan: "lifetime", cloudServices: false }), { status: 200 })
+  });
+  assert.equal(response.status, 403);
 });
