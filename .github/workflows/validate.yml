@@ -2,7 +2,7 @@ name: Validate OVERLOAD
 on:
   pull_request:
   push:
-    branches: [main, exrtn-preview]
+    branches: [main, exrtn-preview, exrtn-subscriptions]
 jobs:
   coach-engine-tests:
     runs-on: ubuntu-latest
