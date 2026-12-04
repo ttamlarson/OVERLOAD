@@ -24,6 +24,9 @@ jobs:
           const fs = require('fs');
           const { spawnSync } = require('child_process');
           const html = fs.readFileSync('index.html', 'utf8');
+          if (!html.includes('id="retryScanner"') || !html.includes("$('retryScanner').onclick")) {
+            throw new Error('Barcode scanner retry control is missing or not wired');
+          }
           const scripts = html.split('<script').slice(1).map(block => block.slice(block.indexOf('>') + 1, block.indexOf('</script>'))).filter(source => source.trim());
           scripts.forEach((source, index) => {
             const path = `/tmp/overload-inline-${index}.js`;
