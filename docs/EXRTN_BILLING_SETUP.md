@@ -2,6 +2,12 @@
 
 This branch contains the first real account/billing implementation. It is deliberately **not live** until the external services below are provisioned and verified.
 
+## Current staging infrastructure (4 December 2026)
+
+A separate Cloudflare D1 database `exrtn-subscriptions-staging` has been provisioned in APAC (UUID `7e71b281-5dbf-4419-9d43-2eca1c57bc51`) and the four billing tables/index have been created there. A separate Worker, `exrtn-billing-staging`, has been deployed with that D1 binding and the billing + subscription-gated API code. The EXRTN development branch points its account and AI clients at this staging Worker. AI is deliberately disabled until its provider credentials and controls are configured. The staging Worker has no production route and is not the OVERLOAD production Worker.
+
+The Supabase URL/public key and Stripe price IDs/secrets have not yet been configured. Therefore account signup and checkout cannot complete yet, and the API correctly fails closed rather than accepting demo entitlements.
+
 ## Services and required configuration
 
 ### 1. Supabase Auth
@@ -34,8 +40,7 @@ Subscribe to:
 The webhook validates Stripe's timestamped HMAC signature and records event IDs for idempotency. Card details are collected by Stripe Checkout and are not stored by EXRTN.
 
 ### 3. Cloudflare
-The existing D1 binding `SYNC_DB` is reused for the billing ledger. Apply the migration remotely:
-`npx wrangler d1 migrations apply overload-encrypted-sync --remote`
+For staging, the dedicated `exrtn-subscriptions-staging` D1 database is already provisioned and its billing schema has been applied. Do not apply the EXRTN migration to the existing OVERLOAD encrypted-sync database. Before production, provision a separate production D1 database and apply `migrations/0002_exrtn_billing.sql` to it, then bind that database as `SYNC_DB` on the production EXRTN Worker.
 
 Set the Worker secrets:
 `npx wrangler secret put STRIPE_SECRET_KEY`
