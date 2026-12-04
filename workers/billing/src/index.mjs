@@ -27,7 +27,7 @@ async function account(request, env) {
   const header = request.headers.get("Authorization") || "";
   const raw = header.startsWith("Bearer ") ? header.slice(7) : "";
   if (raw.length < 30 || raw.length > 200) return null;
-  return env.BILLING_DB.prepare("SELECT a.id,a.email,a.plan,a.stripe_customer_id FROM sessions s JOIN accounts a ON a.id=s.account_id WHERE s.token_hash=? AND s.expires_at>?")
+  return env.BILLING_DB.prepare("SELECT a.id,a.email,a.plan,a.stripe_customer_id,a.email_verified_at FROM sessions s JOIN accounts a ON a.id=s.account_id WHERE s.token_hash=? AND s.expires_at>?")
     .bind(await digest(raw), new Date().toISOString()).first();
 }
 async function createSession(env, accountId) {
@@ -47,6 +47,7 @@ async function stripe(secret, path, method = "GET", data = null) {
   return result;
 }
 async function checkout(request, env, user) {
+  if (!user.email_verified_at) return json({ error: 'Verify your email address before starting a paid membership.' }, 403);
   const b = await body(request), interval = String(b?.interval || 'monthly');
   const price = interval === 'annual' ? env.STRIPE_PRICE_ID_ANNUAL : interval === 'lifetime' ? env.STRIPE_PRICE_ID_LIFETIME : (env.STRIPE_PRICE_ID_MONTHLY || env.STRIPE_PRICE_ID);
   if (!env.STRIPE_SECRET_KEY || !price || !['monthly','annual','lifetime'].includes(interval)) return json({ error: 'Payment credentials and the selected plan price are not configured.' }, 503);
@@ -70,6 +71,28 @@ async function portal(request, env, user) {
     const session = await stripe(env.STRIPE_SECRET_KEY, "billing_portal/sessions", "POST", form);
     return json({ url: session.url });
   } catch (error) { console.error("OVERLOAD portal error", String(error?.message || error)); return json({ error: "Could not open billing management." }, 502); }
+}
+async function sendMail(env, to, subject, link, label, expires) {
+  if (!env.RESEND_API_KEY || !env.EMAIL_FROM) return false;
+  const html = "<p>Use the secure link below to continue.</p><p><a href=\"" + link + "\">" + label + "</a></p><p>This link expires in " + expires + ".</p><p>If you did not request this, you can ignore this email.</p>";
+  const response = await fetch("https://api.resend.com/emails", { method: "POST", headers: { authorization: "Bearer " + env.RESEND_API_KEY, "content-type": "application/json" }, body: JSON.stringify({ from: env.EMAIL_FROM, to: [to], subject, html }) });
+  return response.ok;
+}
+async function rateLimit(env, email, ipHash, max = 5) {
+  const since = new Date(Date.now() - 15 * 60000).toISOString();
+  const recent = await env.BILLING_DB.prepare("SELECT COUNT(*) AS total FROM account_login_attempts WHERE email=? AND ip_hash=? AND attempted_at>?").bind(email, ipHash, since).first();
+  if (Number(recent?.total || 0) >= max) return false;
+  await env.BILLING_DB.prepare("INSERT INTO account_login_attempts(id,email,ip_hash) VALUES(?,?,?)").bind(crypto.randomUUID(), email, ipHash).run();
+  return true;
+}
+async function issueEmailToken(env, user, type) {
+  const raw = token(), tokenHash = await digest(raw), expiresAt = new Date(Date.now() + (type === "verify" ? 24 * 60 : 30) * 60000).toISOString();
+  await env.BILLING_DB.prepare("DELETE FROM email_tokens WHERE account_id=? AND token_type=? AND used_at IS NULL").bind(user.id, type).run();
+  await env.BILLING_DB.prepare("INSERT INTO email_tokens(id,account_id,token_hash,token_type,expires_at) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(), user.id, tokenHash, type, expiresAt).run();
+  const link = new URL(ORIGIN + "/OVERLOAD/");
+  link.searchParams.set(type, raw);
+  const sent = await sendMail(env, user.email, type === "verify" ? "Verify your OVERLOAD email" : "Reset your OVERLOAD password", link.toString(), type === "verify" ? "Verify email address" : "Reset password", type === "verify" ? "24 hours" : "30 minutes");
+  if (!sent) throw new Error("Email delivery is not configured or the provider rejected the message.");
 }
 async function webhook(request, env) {
   if (!env.STRIPE_WEBHOOK_SECRET) return json({ error: "Webhook is not configured." }, 503);
@@ -156,7 +179,52 @@ export default {
     }
     if (url.pathname === "/v1/account/me" && request.method === "GET") {
       const user = await account(request, env);
-      return user ? json({ user: { id: user.id, email: user.email, plan: user.plan } }) : json({ user: null });
+      return user ? json({ user: { id: user.id, email: user.email, plan: user.plan, email_verified: !!user.email_verified_at } }) : json({ user: null });
+    }
+    if (url.pathname === "/v1/account/send-verification" && request.method === "POST") {
+      const user = await account(request, env); if (!user) return json({ error: "Sign in required." }, 401);
+      if (user.email_verified_at) return json({ ok: true, message: "Your email is already verified." });
+      const ipHash = await digest(request.headers.get("CF-Connecting-IP") || "unknown");
+      if (!await rateLimit(env, user.email, ipHash, 5)) return json({ error: "Too many requests. Wait 15 minutes and try again." }, 429);
+      try { await issueEmailToken(env, user, "verify"); return json({ ok: true, message: "Verification email sent. Check your inbox." }); }
+      catch (error) { console.error("OVERLOAD verification email failed", String(error?.message || error)); return json({ error: "Email delivery is not configured. Contact support before using paid membership." }, 503); }
+    }
+    if (url.pathname === "/v1/account/verify-email" && request.method === "POST") {
+      const b = await body(request), raw = String(b?.token || "");
+      if (raw.length < 30 || raw.length > 200) return json({ error: "Invalid verification link." }, 400);
+      const row = await env.BILLING_DB.prepare("SELECT id,account_id FROM email_tokens WHERE token_hash=? AND token_type='verify' AND used_at IS NULL AND expires_at>?").bind(await digest(raw), new Date().toISOString()).first();
+      if (!row) return json({ error: "This verification link has expired or has already been used." }, 400);
+      const result = await env.BILLING_DB.batch([
+        env.BILLING_DB.prepare("UPDATE accounts SET email_verified_at=CURRENT_TIMESTAMP,updated_at=CURRENT_TIMESTAMP WHERE id=? AND EXISTS(SELECT 1 FROM email_tokens WHERE id=? AND used_at IS NULL AND expires_at>?)").bind(row.account_id, row.id, new Date().toISOString()),
+        env.BILLING_DB.prepare("UPDATE email_tokens SET used_at=CURRENT_TIMESTAMP WHERE id=? AND used_at IS NULL").bind(row.id)
+      ]);
+      return result[0].meta.changes ? json({ ok: true, message: "Email verified. You can now manage membership." }) : json({ error: "This verification link has already been used." }, 409);
+    }
+    if (url.pathname === "/v1/account/password-reset-request" && request.method === "POST") {
+      const b = await body(request), email = String(b?.email || "").trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return json({ error: "Enter a valid email address." }, 400);
+      const ipHash = await digest(request.headers.get("CF-Connecting-IP") || "unknown");
+      if (!await rateLimit(env, email, ipHash, 5)) return json({ error: "Too many requests. Wait 15 minutes and try again." }, 429);
+      if (!env.RESEND_API_KEY || !env.EMAIL_FROM) return json({ error: "Password recovery email is not configured yet." }, 503);
+      const user = await env.BILLING_DB.prepare("SELECT id,email FROM accounts WHERE email=?").bind(email).first();
+      if (user) {
+        try { await issueEmailToken(env, user, "reset"); }
+        catch (error) { console.error("OVERLOAD reset email failed", String(error?.message || error)); return json({ error: "Could not send recovery email." }, 502); }
+      }
+      return json({ ok: true, message: "If an account exists for that email, recovery instructions have been sent." });
+    }
+    if (url.pathname === "/v1/account/password-reset" && request.method === "POST") {
+      const b = await body(request), raw = String(b?.token || ""), password = String(b?.password || "");
+      if (raw.length < 30 || raw.length > 200 || password.length < 10 || password.length > 128) return json({ error: "The reset link or new password is invalid." }, 400);
+      const row = await env.BILLING_DB.prepare("SELECT id,account_id FROM email_tokens WHERE token_hash=? AND token_type='reset' AND used_at IS NULL AND expires_at>?").bind(await digest(raw), new Date().toISOString()).first();
+      if (!row) return json({ error: "This password reset link has expired or has already been used." }, 400);
+      const pw = await hashPassword(password);
+      const result = await env.BILLING_DB.batch([
+        env.BILLING_DB.prepare("UPDATE accounts SET password_hash=?,password_salt=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND EXISTS(SELECT 1 FROM email_tokens WHERE id=? AND used_at IS NULL AND expires_at>?)").bind(pw.hash, pw.salt, row.account_id, row.id, new Date().toISOString()),
+        env.BILLING_DB.prepare("UPDATE email_tokens SET used_at=CURRENT_TIMESTAMP WHERE id=? AND used_at IS NULL").bind(row.id),
+        env.BILLING_DB.prepare("DELETE FROM sessions WHERE account_id=?").bind(row.account_id)
+      ]);
+      return result[0].meta.changes ? json({ ok: true, message: "Password updated. Please sign in again." }) : json({ error: "This reset link has already been used." }, 409);
     }
     if (url.pathname === "/v1/account/delete" && request.method === "POST") {
       const user = await account(request, env); if (!user) return json({ error: "Sign in required." }, 401);
