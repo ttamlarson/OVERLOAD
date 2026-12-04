@@ -14,7 +14,7 @@
   const trigger=document.createElement('button');trigger.type='button';trigger.className='ex-account-trigger';trigger.textContent='ACCOUNT / PLANS';trigger.setAttribute('aria-haspopup','dialog');
   document.querySelector('header')?.appendChild(trigger);
   const overlay=document.createElement('div');overlay.className='ex-auth-backdrop';
-  overlay.innerHTML='<section class="ex-auth-card" role="dialog" aria-modal="true" aria-labelledby="exAuthTitle"><div class="between"><span class="eyebrow">EXRTN MEMBER ACCESS</span><button class="iconbtn" type="button" data-close aria-label="Close">✕</button></div><h2 id="exAuthTitle">Your account</h2><p class="ex-auth-muted">Create an account or sign in. Your subscription status is verified by EXRTN servers.</p><div id="exAuthForm"><label for="exAuthEmail">Email</label><input id="exAuthEmail" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com"><label for="exAuthPassword">Password</label><input id="exAuthPassword" type="password" autocomplete="current-password" minlength="8" maxlength="128" placeholder="At least 8 characters"><div class="ex-auth-actions"><button type="button" data-auth="signup">Create account</button><button type="button" data-auth="login" class="secondary">Sign in</button></div><p class="ex-auth-muted">Email confirmation may be required. Use the password reset option from your Supabase-hosted email flow if you lose access.</p></div><div id="exAuthMember" hidden><div class="ex-auth-plan" id="exAuthPlan">Checking membership…</div><div class="ex-auth-actions"><button type="button" data-checkout="monthly">Monthly · A$9.99</button><button type="button" data-checkout="annual">Annual · A$69.99</button><button type="button" data-auth="refresh" class="secondary">Refresh status</button><button type="button" data-auth="logout" class="secondary">Sign out</button></div></div><p class="ex-auth-status" id="exAuthStatus" role="status" aria-live="polite"></p><p class="ex-auth-muted">Core local training remains available without a subscription. Subscription payments are processed by Stripe; EXRTN does not collect card details.</p></section>';
+  overlay.innerHTML='<section class="ex-auth-card" role="dialog" aria-modal="true" aria-labelledby="exAuthTitle"><div class="between"><span class="eyebrow">EXRTN MEMBER ACCESS</span><button class="iconbtn" type="button" data-close aria-label="Close">✕</button></div><h2 id="exAuthTitle">Your account</h2><p class="ex-auth-muted">Create an account or sign in. Your subscription status is verified by EXRTN servers.</p><div id="exAuthForm"><label for="exAuthEmail">Email</label><input id="exAuthEmail" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com"><label for="exAuthPassword">Password</label><input id="exAuthPassword" type="password" autocomplete="current-password" minlength="8" maxlength="128" placeholder="At least 8 characters"><div class="ex-auth-actions"><button type="button" data-auth="signup">Create account</button><button type="button" data-auth="login" class="secondary">Sign in</button><button type="button" data-auth="reset" class="secondary">Reset password</button></div><p class="ex-auth-muted">Email confirmation may be required. Use the password reset option from your Supabase-hosted email flow if you lose access.</p></div><div id="exAuthMember" hidden><div class="ex-auth-plan" id="exAuthPlan">Checking membership…</div><div class="ex-auth-actions"><button type="button" data-checkout="monthly">Monthly · A$9.99</button><button type="button" data-checkout="annual">Annual · A$69.99</button><button type="button" data-auth="portal" class="secondary">Manage billing</button><button type="button" data-auth="refresh" class="secondary">Refresh status</button><button type="button" data-auth="logout" class="secondary">Sign out</button></div></div><p class="ex-auth-status" id="exAuthStatus" role="status" aria-live="polite"></p><p class="ex-auth-muted">Core local training remains available without a subscription. Subscription payments are processed by Stripe; EXRTN does not collect card details.</p></section>';
   document.body.appendChild(overlay);
   const $=id=>overlay.querySelector('#'+id),status=$('exAuthStatus');
   const message=s=>{status.textContent=s};
@@ -44,6 +44,7 @@
   }
   async function refresh(){
     try{
+      if(session?.expires_at&&session.expires_at*1000<Date.now()+60000&&session.refresh_token){const refreshed=await auth('token?grant_type=refresh_token',{refresh_token:session.refresh_token});saveSession(refreshed);}
       const data=await apiCall('/v1/billing/status');
       subscription=data.subscription;
       $('exAuthPlan').textContent=data.plan==='subscription'
@@ -59,14 +60,16 @@
   overlay.querySelectorAll('[data-auth]').forEach(button=>button.addEventListener('click',async()=>{
     const action=button.dataset.auth;button.disabled=true;message('Please wait…');
     try{
+      if(action==='reset'){const email=$('exAuthEmail').value.trim();if(!email)throw new Error('Enter your account email first.');const response=await fetch(base+'/auth/v1/recover',{method:'POST',headers:{'content-type':'application/json','apikey':key},body:JSON.stringify({email,redirect_to:location.origin+location.pathname})});if(!response.ok)throw new Error('Password reset could not be requested.');message('If the account exists, a password reset email has been sent.');return;}
+      if(action==='portal'){const result=await apiCall('/v1/billing/portal',{});if(!result.url||!result.url.startsWith('https://billing.stripe.com/'))throw new Error('Billing portal link could not be verified.');location.assign(result.url);return;}
       if(action==='signup'||action==='login'){
         const email=$('exAuthEmail').value.trim(),password=$('exAuthPassword').value;
         if(!email||!password)throw new Error('Enter your email and password.');
         if(password.length<8)throw new Error('Use a password with at least 8 characters.');
-        const data=await auth(action==='signup'?'signup':'token?grant_type=password',{email,password});
+        const data=await auth(action==='signup'?'signup':'token?grant_type=password',{email,password,...(action==='signup'?{options:{emailRedirectTo:location.origin+location.pathname}}:{})});
         if(!data.access_token){message('Check your email to confirm the account, then sign in.');return;}
         saveSession(data);message(action==='signup'?'Account created.':'Signed in.');render();
-      }else if(action==='logout'){saveSession(null);subscription=null;render();message('Signed out.');}
+      }else if(action==='logout'){if(session?.access_token){fetch(base+'/auth/v1/logout',{method:'POST',headers:{apikey:key,authorization:'Bearer '+session.access_token}}).catch(()=>{});}saveSession(null);subscription=null;render();message('Signed out.');}
       else await refresh();
     }catch(e){message(e.message)}
     finally{button.disabled=false}
