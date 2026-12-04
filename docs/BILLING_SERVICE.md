@@ -18,9 +18,9 @@ Set these as Worker secrets/vars in Cloudflare. Never commit their values:
 - `STRIPE_PRICE_ID_MONTHLY` — agreed monthly subscription price.
 - `STRIPE_PRICE_ID_ANNUAL` — agreed annual subscription price.
 - `STRIPE_PRICE_ID_LIFETIME` — one-time lifetime licence for the current offline feature set only.
-- `RESEND_API_KEY` and `EMAIL_FROM` — reserved for the next email-verification and password-recovery implementation; those flows are not active in the current Worker release.
+- `RESEND_API_KEY` and `EMAIL_FROM` — transactional email delivery for email verification and password recovery.
 
-The source contains no payment credentials. Checkout returns a safe configuration error until the relevant Stripe secrets and price IDs are set. Email verification and recovery require the email provider configuration. Do not advertise payments as live until test and live transactions, renewals, cancellations, refunds, failed payments and webhook retries have been verified.
+The source contains no payment credentials. Checkout returns a safe configuration error until the relevant Stripe secrets and price IDs are set. Email verification and recovery routes are implemented and fail closed until the email provider is configured. Do not advertise payments as live until test and live transactions, renewals, cancellations, refunds, failed payments and webhook retries have been verified.
 
 ## Endpoints
 
@@ -31,7 +31,7 @@ The source contains no payment credentials. Checkout returns a safe configuratio
 - `POST /v1/account/delete` with explicit `DELETE` confirmation
 - `POST /v1/billing/webhook`
 
-Sessions are opaque bearer tokens; only SHA-256 hashes are stored in D1. Passwords use salted PBKDF2-SHA256. Login attempts are rate limited by email and hashed IP. Stripe webhook signatures are verified and event IDs are idempotent. Email verification and password recovery are still release blockers.
+Sessions are opaque bearer tokens; only SHA-256 hashes are stored in D1. Passwords use salted PBKDF2-SHA256. Login attempts are rate limited by email and hashed IP. Stripe webhook signatures are verified and event IDs are idempotent. Email verification and password recovery are implemented, but remain inactive until `RESEND_API_KEY` and `EMAIL_FROM` are configured and delivery is tested.
 
 ## Commercial entitlement model
 
@@ -39,11 +39,11 @@ Sessions are opaque bearer tokens; only SHA-256 hashes are stored in D1. Passwor
 - Premium subscription: ongoing AI and cloud service entitlements after verified payment.
 - Lifetime: current offline feature set only; it does not include unlimited ongoing AI or cloud operating costs.
 
-The UI membership card is currently wired to the staging Worker. Switch it to the production Worker only after staging acceptance and Stripe/email configuration.
+The production PWA membership card is wired to the production Worker; staging and production Workers use separate D1 databases.
 
 ## Remaining launch blockers
 
 - The membership API can authenticate accounts and return plan entitlements, but premium enforcement is not yet wired server-side into the separate AI-coaching and encrypted-sync Workers. Do not enable live paid checkout until those service boundaries validate the membership token and entitlement on every request.
-- Account email verification and password recovery are not active in this Worker release.
+- Email delivery is not active until Resend credentials and a verified sender address are configured.
 - Live Stripe credentials, monthly/annual/lifetime price IDs and webhook signing secret are not configured.
 - Physical iPhone camera-permission and scanner acceptance tests still need to be run on-device.
