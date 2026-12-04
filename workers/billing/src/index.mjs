@@ -46,22 +46,20 @@ async function stripe(secret, path, method = "GET", data = null) {
   return result;
 }
 async function checkout(request, env, user) {
-  if (!env.STRIPE_SECRET_KEY || !env.STRIPE_PRICE_ID) return json({ error: "Paid plans are not configured. Payment-provider credentials and a price are required." }, 503);
+  const b = await body(request), interval = String(b?.interval || 'monthly');
+  const price = interval === 'annual' ? env.STRIPE_PRICE_ID_ANNUAL : interval === 'lifetime' ? env.STRIPE_PRICE_ID_LIFETIME : (env.STRIPE_PRICE_ID_MONTHLY || env.STRIPE_PRICE_ID);
+  if (!env.STRIPE_SECRET_KEY || !price || !['monthly','annual','lifetime'].includes(interval)) return json({ error: 'Payment credentials and the selected plan price are not configured.' }, 503);
   const form = new URLSearchParams();
-  form.set("mode", "subscription");
-  form.set("line_items[0][price]", env.STRIPE_PRICE_ID);
-  form.set("line_items[0][quantity]", "1");
-  form.set("success_url", ORIGIN + "/OVERLOAD/?billing=success");
-  form.set("cancel_url", ORIGIN + "/OVERLOAD/?billing=cancelled");
-  form.set("customer_email", user.email);
-  form.set("client_reference_id", user.id);
-  form.set("metadata[account_id]", user.id);
-  form.set("subscription_data[metadata][account_id]", user.id);
-  if (user.stripe_customer_id) form.set("customer", user.stripe_customer_id);
-  try {
-    const session = await stripe(env.STRIPE_SECRET_KEY, "checkout/sessions", "POST", form);
-    return json({ url: session.url });
-  } catch (error) { console.error("OVERLOAD checkout error", String(error?.message || error)); return json({ error: "Could not start secure checkout." }, 502); }
+  form.set('mode', interval === 'lifetime' ? 'payment' : 'subscription');
+  form.set('line_items[0][price]', price); form.set('line_items[0][quantity]', '1');
+  form.set('success_url', ORIGIN + '/OVERLOAD/?billing=success'); form.set('cancel_url', ORIGIN + '/OVERLOAD/?billing=cancelled');
+  if (!user.stripe_customer_id) form.set('customer_email', user.email);
+  form.set('client_reference_id', user.id); form.set('metadata[account_id]', user.id);
+  form.set('metadata[plan]', interval === 'lifetime' ? 'lifetime' : 'premium');
+  if (interval !== 'lifetime') form.set('subscription_data[metadata][account_id]', user.id);
+  if (user.stripe_customer_id) form.set('customer', user.stripe_customer_id);
+  try { const session = await stripe(env.STRIPE_SECRET_KEY, 'checkout/sessions', 'POST', form); return json({ url: session.url }); }
+  catch (error) { console.error('OVERLOAD checkout error', String(error?.message || error)); return json({ error: 'Could not start secure checkout.' }, 502); }
 }
 async function portal(request, env, user) {
   if (!env.STRIPE_SECRET_KEY) return json({ error: "Billing portal is not configured." }, 503);
@@ -95,6 +93,7 @@ async function webhook(request, env) {
       const accountId = object.client_reference_id || object.metadata?.account_id;
       if (accountId) {
         await env.BILLING_DB.prepare("UPDATE accounts SET stripe_customer_id=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(customerId, accountId).run();
+        if (object.mode === "payment" && object.metadata?.plan === "lifetime" && object.payment_status === "paid") await env.BILLING_DB.prepare("UPDATE accounts SET plan='lifetime',updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(accountId).run();
         if (object.subscription && env.STRIPE_SECRET_KEY) {
           const sub = await stripe(env.STRIPE_SECRET_KEY, "subscriptions/" + object.subscription);
           const plan = ["active", "trialing"].includes(sub.status) ? "premium" : "free";
