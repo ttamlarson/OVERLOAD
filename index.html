@@ -967,35 +967,106 @@ async function handleBarcode(decoded){
   }
 }
 async function startScanner(){
-  if(typeof Html5Qrcode === 'undefined'){toast('Scanner library not loaded');return}
-  const overlay=$('scannerOverlay');overlay.classList.remove('hidden');
+  if(!state.settings.featureConsent){
+    toast('Enable camera features in Coach > AI & camera permissions first');
+    return;
+  }
+  const overlay=$('scannerOverlay');
+  overlay.classList.remove('hidden');
   scanLocked=false;lastScannedProduct=null;
   $('scanProductName').textContent='Point the camera at a product barcode.';
   $('scanProductMeta').textContent='';$('scanNutrition').innerHTML='';$('scanExtra').textContent='';
   $('scanAgain').disabled=true;$('useScannedProduct').disabled=true;
+  $('retryScanner').disabled=true;
+  const reader=$('reader');
   try{
-    if(!html5QrCode)html5QrCode=new Html5Qrcode('reader');
-    if(!scannerRunning){
-      setScannerStatus('Allow camera access if your browser asks. OVERLOAD will keep this scan session open.');
+    if(!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      throw new Error('INSECURE_CONTEXT');
+    }
+    if(typeof Html5Qrcode==='undefined')throw new Error('SCANNER_LIBRARY');
+    if(scannerRunning && html5QrCode){
+      try{await html5QrCode.stop()}catch(_){}
+      scannerRunning=false;
+    }
+    reader.innerHTML='';
+    html5QrCode=new Html5Qrcode('reader', {
+      verbose:false,
+      formatsToSupport:[
+        Html5QrcodeSupportedFormats.EAN_13,
+        Html5QrcodeSupportedFormats.EAN_8,
+        Html5QrcodeSupportedFormats.UPC_A,
+        Html5QrcodeSupportedFormats.UPC_E,
+        Html5QrcodeSupportedFormats.CODE_128,
+        Html5QrcodeSupportedFormats.CODE_39,
+        Html5QrcodeSupportedFormats.ITF
+      ]
+    });
+    const config={
+      fps:15,
+      qrbox:(viewWidth,viewHeight)=>({
+        width:Math.max(220,Math.min(420,Math.floor(viewWidth*.92))),
+        height:Math.max(100,Math.min(190,Math.floor(viewHeight*.38)))
+      }),
+      aspectRatio:1.777,
+      disableFlip:true,
+      videoConstraints:{facingMode:{ideal:'environment'}}
+    };
+    setScannerStatus('Requesting camera access… choose Allow if your browser asks.');
+    try{
       await html5QrCode.start(
-        {facingMode:'environment'},
-        {fps:10,qrbox:(viewWidth,viewHeight)=>({width:Math.min(340,Math.floor(viewWidth*.88)),height:Math.min(170,Math.floor(viewHeight*.42))}),aspectRatio:1.777,disableFlip:true},
-        handleBarcode,
-        ()=>{}
+        {facingMode:'environment'},config,handleBarcode,()=>{}
       );
-      scannerRunning=true;
-    }else setScannerStatus('Camera ready — point it at a barcode.');
+    }catch(primaryError){
+      console.warn('Rear-camera constraint failed; trying enumerated camera devices.',primaryError);
+      try{await html5QrCode.clear()}catch(_){}
+      reader.innerHTML='';
+      html5QrCode=new Html5Qrcode('reader', {
+        verbose:false,
+        formatsToSupport:[
+          Html5QrcodeSupportedFormats.EAN_13,
+          Html5QrcodeSupportedFormats.EAN_8,
+          Html5QrcodeSupportedFormats.UPC_A,
+          Html5QrcodeSupportedFormats.UPC_E,
+          Html5QrcodeSupportedFormats.CODE_128,
+          Html5QrcodeSupportedFormats.CODE_39,
+          Html5QrcodeSupportedFormats.ITF
+        ]
+      });
+      const cameras=await Html5Qrcode.getCameras();
+      if(!cameras||!cameras.length)throw primaryError;
+      const rear=cameras.find(camera=>/back|rear|environment|world/i.test(camera.label||''))||cameras[cameras.length-1];
+      await html5QrCode.start(rear.id,config,handleBarcode,()=>{});
+    }
+    scannerRunning=true;
+    setScannerStatus('Camera ready. Hold the barcode steady inside the scan frame.');
   }catch(err){
-    overlay.classList.add('hidden');
-    const message=err&&err.name==='NotAllowedError'?'Camera permission denied. Enable camera access for this site in iPhone Settings.':'Camera unavailable — check browser permission or enter the barcode manually.';
-    toast(message);console.error('OVERLOAD scanner:',err);
+    scannerRunning=false;
+    const name=err&&err.name||'';
+    let message='Camera could not start. Check browser camera permissions, then tap Retry camera.';
+    if(err&&err.message==='INSECURE_CONTEXT'){
+      message='Camera scanning requires the secure HTTPS app. Open the official OVERLOAD app link in Safari or Chrome.';
+    }else if(err&&err.message==='SCANNER_LIBRARY'){
+      message='The scanner component did not load. Check your connection and tap Retry camera.';
+    }else if(name==='NotAllowedError'||name==='PermissionDeniedError'){
+      message='Camera permission is blocked. Allow camera access for this website in iPhone Settings > Safari > Camera, then tap Retry camera.';
+    }else if(name==='NotFoundError'||name==='DevicesNotFoundError'){
+      message='No camera was found on this device. You can still enter the barcode manually.';
+    }else if(name==='NotReadableError'||name==='TrackStartError'){
+      message='The camera is busy in another app. Close other camera apps and tap Retry camera.';
+    }else if(name==='OverconstrainedError'){
+      message='The rear camera could not be selected. Tap Retry camera to try another available camera.';
+    }
+    setScannerStatus(message);
+    $('retryScanner').disabled=false;
+    console.error('OVERLOAD barcode scanner:',err);
   }
 }
 async function stopScanner(){
   const overlay=$('scannerOverlay');
   if(scannerRunning&&html5QrCode){
-    try{await html5QrCode.stop();scannerRunning=false}catch(e){console.warn('Scanner stop:',e)}
+    try{await html5QrCode.stop()}catch(e){console.warn('Scanner stop:',e)}
   }
+  scannerRunning=false;
   if(overlay)overlay.classList.add('hidden');
 }
 $('scanAgain').onclick=()=>{scanLocked=false;lastScannedProduct=null;$('scanAgain').disabled=true;$('useScannedProduct').disabled=true;setScannerStatus('Ready — point the camera at the next barcode.');$('scanProductName').textContent='Ready for next product';$('scanProductMeta').textContent='';$('scanNutrition').innerHTML='';$('scanExtra').textContent=''};
