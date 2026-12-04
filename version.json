@@ -1,12 +1,11 @@
 {
   "app": "OVERLOAD",
-  "version": "5.15.30",
-  "releaseDate": "2026-12-02",
-  "notes": "Add men's and women's adapted Sinclair-style score to Big Three PRs.",
+  "version": "5.15.31",
+  "releaseDate": "2026-12-04",
+  "notes": "Fix barcode scanner retry and camera startup control.",
   "releaseNotes": [
-    "Added an adapted Sinclair-style Big Three score beside Bench, Squat and Deadlift PRs",
-    "Added a persistent men's or women's 2025–2028 coefficient selector",
-    "Score uses combined Big Three bests and the bodyweight record closest to the latest Big Three PR date",
-    "Score refreshes when workouts or bodyweight measurements are saved"
+    "Added a visible retry-camera control when barcode scanning cannot start",
+    "Fixed the missing retry control that prevented the scanner from opening",
+    "Retained the existing local data model and offline-first behaviour"
   ]
 }
