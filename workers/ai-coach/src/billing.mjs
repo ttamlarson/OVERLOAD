@@ -66,18 +66,17 @@ async function upsertSubscription(db,sub,userId){
     .bind(sub.id,userId,customer,String(sub.status||"unknown"),sub.items?.data?.[0]?.price?.id||"",sub.current_period_end||null,sub.cancel_at_period_end?1:0,now).run();
 }
 export async function handleBillingRequest(request,env){
-  const cors=originHeaders(request,env);if(!cors)return json({error:"Origin not allowed"},403);
-  if(request.method==="OPTIONS")return new Response(null,{status:204,headers:cors});
   const url=new URL(request.url),path=url.pathname;
+  // Stripe server-to-server webhooks do not send browser Origin headers.
   if(path==="/v1/billing/webhook"){
-    if(request.method!=="POST")return json({error:"Method not allowed"},405,cors);
+    if(request.method!=="POST")return json({error:"Method not allowed"},405);
     const raw=await request.text();
-    if(raw.length>1024*1024)return json({error:"Payload too large"},413,cors);
-    if(!await signatureValid(raw,request.headers.get("stripe-signature"),env.STRIPE_WEBHOOK_SECRET))return json({error:"Invalid webhook signature"},400,cors);
-    if(!env.SYNC_DB)return json({error:"Billing storage unavailable"},503,cors);
+    if(raw.length>1024*1024)return json({error:"Payload too large"},413);
+    if(!await signatureValid(raw,request.headers.get("stripe-signature"),env.STRIPE_WEBHOOK_SECRET))return json({error:"Invalid webhook signature"},400);
+    if(!env.SYNC_DB)return json({error:"Billing storage unavailable"},503);
     let event;try{event=JSON.parse(raw)}catch{return json({error:"Invalid event"},400,cors)}
     const already=await env.SYNC_DB.prepare("SELECT stripe_event_id FROM exrtn_billing_events WHERE stripe_event_id=?").bind(event.id).first();
-    if(already)return json({received:true,duplicate:true},200,cors);
+    if(already)return json({received:true,duplicate:true});
     const obj=event.data?.object;
     try{
       if(event.type==="checkout.session.completed"&&obj?.mode==="subscription"&&obj.subscription&&obj.client_reference_id){
@@ -93,9 +92,11 @@ export async function handleBillingRequest(request,env){
         if(row)await upsertSubscription(env.SYNC_DB,obj,row.user_id);
       }
       await env.SYNC_DB.prepare("INSERT INTO exrtn_billing_events(stripe_event_id,event_type,processed_at) VALUES(?,?,?)").bind(event.id,event.type,new Date().toISOString()).run();
-      return json({received:true},200,cors);
+      return json({received:true});
     }catch{return json({error:"Webhook processing failed; Stripe will retry"},500,cors)}
   }
+  const cors=originHeaders(request,env);if(!cors)return json({error:"Origin not allowed"},403);
+  if(request.method==="OPTIONS")return new Response(null,{status:204,headers:cors});
   const user=await requireUser(request,env);if(!user)return json({error:"Sign in required"},401,cors);
   if(!env.SYNC_DB)return json({error:"Billing storage unavailable"},503,cors);
   if(path==="/v1/billing/status"&&request.method==="GET"){
