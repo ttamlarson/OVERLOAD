@@ -18,7 +18,8 @@
     "AI_ENABLED": "true",
     "AI_API_BASE_URL": "https://api.openai.com/v1/chat/completions",
     "AI_MODEL": "gpt-4o-mini",
-    "OVERLOAD_ALLOWED_ORIGIN": "https://ttamlarson.github.io"
+    "OVERLOAD_ALLOWED_ORIGIN": "https://ttamlarson.github.io",
+    "BILLING_API_URL": "https://overload-billing.ttamlarson.workers.dev"
   },
   "ratelimits": [
     {
