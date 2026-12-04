@@ -1,4 +1,5 @@
-// OVERLOAD account and billing API. Keep all payment secrets server-side.\nconst enc = new TextEncoder();
+// OVERLOAD account and billing API. Keep all payment secrets server-side.
+const enc = new TextEncoder();
 const ORIGIN = "https://ttamlarson.github.io";
 const json = (data, status = 200, origin = ORIGIN) => new Response(JSON.stringify(data), {
   status,
