@@ -1,0 +1,42 @@
+# OVERLOAD account and billing service
+
+The isolated Worker at `workers/billing/src/index.mjs` owns customer identity and paid entitlement. It does not read workout, nutrition or recovery records. Those remain in the local-first PWA and separately encrypted sync service.
+
+## Deployments
+
+- Staging Worker: `https://overload-billing-staging.ttamlarson.workers.dev`
+- Production Worker: `https://overload-billing.ttamlarson.workers.dev`
+- Separate D1 databases: `overload-billing-staging` and `overload-billing-production`.
+- The app origin allow-list is currently `https://ttamlarson.github.io`.
+
+## Required secrets and price configuration
+
+Set these as Worker secrets/vars in Cloudflare. Never commit their values:
+
+- `STRIPE_SECRET_KEY` — restricted Stripe secret key for checkout, portal and subscription cancellation.
+- `STRIPE_WEBHOOK_SECRET` — signing secret for the Worker webhook endpoint `/v1/billing/webhook`.
+- `STRIPE_PRICE_ID_MONTHLY` — A$9.99/month subscription price.
+- `STRIPE_PRICE_ID_ANNUAL` — A$69.99/year subscription price.
+- `STRIPE_PRICE_ID_LIFETIME` — one-time lifetime licence for the current offline feature set only.
+- `RESEND_API_KEY` and `EMAIL_FROM` — email verification and password recovery delivery.
+
+The source contains no payment credentials. Checkout returns a safe configuration error until the relevant Stripe secrets and price IDs are set. Email verification and recovery require the email provider configuration. Do not advertise payments as live until test and live transactions, renewals, cancellations, refunds, failed payments and webhook retries have been verified.
+
+## Endpoints
+
+- `POST /v1/account/register`, `POST /v1/account/login`, `POST /v1/account/logout`, `GET /v1/account/me`
+- `GET /v1/entitlement`
+- `POST /v1/billing/checkout` with `monthly`, `annual` or `lifetime`
+- `POST /v1/billing/portal`
+- `POST /v1/account/delete` with explicit `DELETE` confirmation
+- `POST /v1/billing/webhook`
+
+Sessions are opaque bearer tokens; only SHA-256 hashes are stored in D1. Passwords use salted PBKDF2-SHA256. Login attempts are rate limited by email and hashed IP. Stripe webhook signatures are verified and event IDs are idempotent.
+
+## Commercial entitlement model
+
+- Free: local training logging, basic tracking and manual JSON backup.
+- Premium subscription: ongoing AI and cloud service entitlements after verified payment.
+- Lifetime: current offline feature set only; it does not include unlimited ongoing AI or cloud operating costs.
+
+The UI membership card is currently wired to the staging Worker. Switch it to the production Worker only after staging acceptance and Stripe/email configuration.
