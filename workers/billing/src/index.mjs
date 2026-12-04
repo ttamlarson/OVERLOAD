@@ -23,6 +23,11 @@ async function hashPassword(password, salt = b64(crypto.getRandomValues(new Uint
 function equal(a, b) { if (a.length !== b.length) return false; let v = 0; for (let i = 0; i < a.length; i++) v |= a.charCodeAt(i) ^ b.charCodeAt(i); return v === 0; }
 function token() { return b64(crypto.getRandomValues(new Uint8Array(32))); }
 async function body(request) { try { return await request.json(); } catch { return null; } }
+function isOwner(user, env) {
+  const configured = String(env.OWNER_ACCOUNT_EMAIL || "").trim().toLowerCase();
+  return !!configured && String(user?.email || "").trim().toLowerCase() === configured;
+}
+function effectivePlan(user, env) { return isOwner(user, env) ? "owner" : (user?.plan || "free"); }
 async function account(request, env) {
   const header = request.headers.get("Authorization") || "";
   const raw = header.startsWith("Bearer ") ? header.slice(7) : "";
@@ -47,6 +52,7 @@ async function stripe(secret, path, method = "GET", data = null) {
   return result;
 }
 async function checkout(request, env, user) {
+  if (isOwner(user, env)) return json({ error: "Owner Pro is permanently unlocked. No purchase is required." }, 403);
   if (!user.email_verified_at) return json({ error: 'Verify your email address before starting a paid membership.' }, 403);
   const b = await body(request), interval = String(b?.interval || 'monthly');
   const price = interval === 'annual' ? env.STRIPE_PRICE_ID_ANNUAL : interval === 'lifetime' ? env.STRIPE_PRICE_ID_LIFETIME : (env.STRIPE_PRICE_ID_MONTHLY || env.STRIPE_PRICE_ID);
@@ -64,6 +70,7 @@ async function checkout(request, env, user) {
   catch (error) { console.error('OVERLOAD checkout error', String(error?.message || error)); return json({ error: 'Could not start secure checkout.' }, 502); }
 }
 async function portal(request, env, user) {
+  if (isOwner(user, env)) return json({ error: "Owner Pro does not have a paid subscription to manage." }, 403);
   if (!env.STRIPE_SECRET_KEY) return json({ error: "Billing portal is not configured." }, 503);
   if (!user.stripe_customer_id) return json({ error: "No billing customer is linked to this account." }, 404);
   try {
@@ -149,7 +156,7 @@ export default {
       try {
         await env.BILLING_DB.prepare("INSERT INTO accounts(id,email,password_hash,password_salt) VALUES(?,?,?,?)").bind(id, email, pw.hash, pw.salt).run();
         const session = await createSession(env, id);
-        return json({ ok: true, token: session, user: { id, email, plan: "free" } }, 201);
+        return json({ ok: true, token: session, user: { id, email, plan: effectivePlan({ id, email, plan: "free" }, env) } }, 201);
       } catch (error) {
         if (/unique constraint/i.test(String(error?.message || error))) return json({ error: "An account with this email already exists." }, 409);
         console.error("OVERLOAD registration failed", String(error?.message || error)); return json({ error: "Could not create account." }, 500);
@@ -169,7 +176,7 @@ export default {
       }
       await env.BILLING_DB.prepare("DELETE FROM account_login_attempts WHERE email=? AND ip_hash=?").bind(email, ipHash).run();
       const session = await createSession(env, user.id);
-      return json({ ok: true, token: session, user: { id: user.id, email: user.email, plan: user.plan } });
+      return json({ ok: true, token: session, user: { id: user.id, email: user.email, plan: effectivePlan(user, env) } });
     }
     if (url.pathname === "/v1/account/logout" && request.method === "POST") {
       const user = await account(request, env); if (!user) return json({ ok: true });
@@ -179,7 +186,7 @@ export default {
     }
     if (url.pathname === "/v1/account/me" && request.method === "GET") {
       const user = await account(request, env);
-      return user ? json({ user: { id: user.id, email: user.email, plan: user.plan, email_verified: !!user.email_verified_at } }) : json({ user: null });
+      return user ? json({ user: { id: user.id, email: user.email, plan: effectivePlan(user, env), owner: isOwner(user, env), email_verified: !!user.email_verified_at } }) : json({ user: null });
     }
     if (url.pathname === "/v1/account/send-verification" && request.method === "POST") {
       const user = await account(request, env); if (!user) return json({ error: "Sign in required." }, 401);
@@ -241,7 +248,7 @@ export default {
     }
     if (url.pathname === "/v1/entitlement" && request.method === "GET") {
       const user = await account(request, env);
-      return user ? json({ entitled: ["premium", "lifetime"].includes(user.plan), cloudServices: user.plan === "premium", plan: user.plan, accountId: user.id }) : json({ entitled: false, plan: "anonymous" }, 401);
+      return user ? json({ entitled: isOwner(user, env) || ["premium", "lifetime"].includes(user.plan), cloudServices: isOwner(user, env) || user.plan === "premium", owner: isOwner(user, env), plan: effectivePlan(user, env), accountId: user.id }) : json({ entitled: false, plan: "anonymous" }, 401);
     }
     if (url.pathname === "/v1/billing/checkout" && request.method === "POST") {
       const user = await account(request, env); if (!user) return json({ error: "Sign in required." }, 401);
