@@ -20,7 +20,7 @@
   const message=s=>{status.textContent=s};
   const saveSession=s=>{session=s;try{if(s)sessionStorage.setItem('exrtn_auth_session',JSON.stringify(s));else sessionStorage.removeItem('exrtn_auth_session')}catch{}};
   try{session=JSON.parse(sessionStorage.getItem('exrtn_auth_session')||'null')}catch{session=null}
-  const recoveryParams=new URLSearchParams(location.hash.replace(/^#/,'').replace(/^\?/,' '));
+  const recoveryParams=new URLSearchParams(location.hash.replace(/^#/,'').replace(/^\?/,''));
   if(recoveryParams.get('type')==='recovery'&&recoveryParams.get('access_token')){session={access_token:recoveryParams.get('access_token'),refresh_token:recoveryParams.get('refresh_token')||'',expires_at:Math.floor(Date.now()/1000)+3600};recoveryMode=true;saveSession(session);history.replaceState(null,'',location.pathname+location.search);}
   const configured=()=>Boolean(base.startsWith('https://')&&key&&api.startsWith('https://'));
   async function auth(path,body){
@@ -39,10 +39,10 @@
   }
   function render(){
     const signed=Boolean(session?.access_token);
-    $('exAuthForm').hidden=signed;$('exAuthMember').hidden=!signed;
     trigger.textContent=signed?'MY ACCOUNT':'ACCOUNT / PLANS';
     $('exAuthForm').hidden=signed||recoveryMode;$('exAuthRecovery').hidden=!recoveryMode;$('exAuthMember').hidden=!signed||recoveryMode;
-    if(recoveryMode){$('exAuthTitle').textContent='Choose a new password';trigger.textContent='PASSWORD RESET';return;}\n    if(signed){$('exAuthTitle').textContent='Member account';$('exAuthPlan').textContent='Signed in as '+(session.user?.email||'member')+'. Subscription status is being checked.';refresh();}
+    if(recoveryMode){$('exAuthTitle').textContent='Choose a new password';trigger.textContent='PASSWORD RESET';return;}
+    if(signed){$('exAuthTitle').textContent='Member account';$('exAuthPlan').textContent='Signed in as '+(session.user?.email||'member')+'. Subscription status is being checked.';refresh();}
     else{$('exAuthTitle').textContent='Your account';subscription=null;}
   }
   async function refresh(){
