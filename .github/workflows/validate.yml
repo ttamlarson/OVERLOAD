@@ -11,6 +11,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check EXRTN account client syntax
+        run: node --check exrtn-account.js
       - name: Check application JavaScript and PWA metadata
         run: |
           node --check beta-feedback.js
@@ -19,7 +21,6 @@ jobs:
           node --check ai-coach-client.js
           node --check commercial-demo.js
           node --check exrtn-config.js
-          node --check exrtn-account.js
           node --check workers/ai-coach/src/billing.mjs
           node --check sw.js
           node --check update.js
