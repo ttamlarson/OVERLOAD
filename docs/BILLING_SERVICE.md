@@ -18,7 +18,7 @@ Set these as Worker secrets/vars in Cloudflare. Never commit their values:
 - `STRIPE_PRICE_ID_MONTHLY` — agreed monthly subscription price.
 - `STRIPE_PRICE_ID_ANNUAL` — agreed annual subscription price.
 - `STRIPE_PRICE_ID_LIFETIME` — one-time lifetime licence for the current offline feature set only.
-- `RESEND_API_KEY` and `EMAIL_FROM` — email verification and password recovery delivery.
+- `RESEND_API_KEY` and `EMAIL_FROM` — reserved for the next email-verification and password-recovery implementation; those flows are not active in the current Worker release.
 
 The source contains no payment credentials. Checkout returns a safe configuration error until the relevant Stripe secrets and price IDs are set. Email verification and recovery require the email provider configuration. Do not advertise payments as live until test and live transactions, renewals, cancellations, refunds, failed payments and webhook retries have been verified.
 
@@ -31,7 +31,7 @@ The source contains no payment credentials. Checkout returns a safe configuratio
 - `POST /v1/account/delete` with explicit `DELETE` confirmation
 - `POST /v1/billing/webhook`
 
-Sessions are opaque bearer tokens; only SHA-256 hashes are stored in D1. Passwords use salted PBKDF2-SHA256. Login attempts are rate limited by email and hashed IP. Stripe webhook signatures are verified and event IDs are idempotent.
+Sessions are opaque bearer tokens; only SHA-256 hashes are stored in D1. Passwords use salted PBKDF2-SHA256. Login attempts are rate limited by email and hashed IP. Stripe webhook signatures are verified and event IDs are idempotent. Email verification and password recovery are still release blockers.
 
 ## Commercial entitlement model
 
