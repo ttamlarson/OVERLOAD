@@ -41,6 +41,7 @@
     const signed=Boolean(session?.access_token);
     $('exAuthForm').hidden=signed;$('exAuthMember').hidden=!signed;
     trigger.textContent=signed?'MY ACCOUNT':'ACCOUNT / PLANS';
+    $('exAuthForm').hidden=signed||recoveryMode;$('exAuthRecovery').hidden=!recoveryMode;$('exAuthMember').hidden=!signed||recoveryMode;
     if(recoveryMode){$('exAuthTitle').textContent='Choose a new password';trigger.textContent='PASSWORD RESET';return;}\n    if(signed){$('exAuthTitle').textContent='Member account';$('exAuthPlan').textContent='Signed in as '+(session.user?.email||'member')+'. Subscription status is being checked.';refresh();}
     else{$('exAuthTitle').textContent='Your account';subscription=null;}
   }
