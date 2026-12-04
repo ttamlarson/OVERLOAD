@@ -190,3 +190,10 @@ test("encrypted sync requires an active Premium entitlement", async () => {
   });
   assert.equal(response.status, 403);
 });
+
+test("membership verification outage fails closed for AI requests", async () => {
+  const response = await handleRequest(new Request("https://api.example/v1/coach", {
+    method: "POST", headers: { Origin: "https://app.example", "X-OVERLOAD-Membership": "membership-session-token-12345678901234567890" }, body: "{}"
+  }), { OVERLOAD_ALLOWED_ORIGIN: "https://app.example", AI_ENABLED: "true", BILLING_API_URL: "https://billing.example", BILLING_FETCH: async () => { throw new Error("billing unavailable"); } });
+  assert.equal(response.status, 503);
+});
