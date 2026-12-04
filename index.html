@@ -745,7 +745,7 @@ input,select,textarea{max-width:100%;font-size:16px}
    <div class="field"><label for="billingEmail">Email</label><input id="billingEmail" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com"></div>
    <div class="field"><label for="billingPassword">Password</label><input id="billingPassword" type="password" autocomplete="current-password" minlength="10" maxlength="128" placeholder="At least 10 characters"></div>
   </div>
-  <div class="row" style="margin-top:10px"><button class="btn" id="billingRegister">Create account</button><button class="btn secondary" id="billingLogin">Sign in</button><button class="btn secondary" id="billingLogout">Sign out</button></div>
+  <div class="row" style="margin-top:10px"><button class="btn" id="billingRegister">Create account</button><button class="btn secondary" id="billingLogin">Sign in</button><button class="btn secondary" id="billingLogout">Sign out</button><button class="btn secondary" id="billingVerify">Send verification email</button><button class="btn secondary" id="billingForgot">Forgot password</button></div><div class="formgrid" id="billingResetBox" hidden><div class="field"><label for="billingNewPassword">New password</label><input id="billingNewPassword" type="password" minlength="10" maxlength="128" autocomplete="new-password" placeholder="At least 10 characters"></div><div class="field"><label>&nbsp;</label><button class="btn" id="billingReset">Reset password</button></div></div>
   <div class="row" style="margin-top:10px"><button class="btn" id="billingMonthly">Premium monthly</button><button class="btn" id="billingAnnual">Premium annual</button><button class="btn secondary" id="billingLifetime">Lifetime offline</button><button class="btn secondary" id="billingPortal">Manage billing</button><button class="btn danger" id="billingDelete">Delete account</button></div>
   <div class="notice" id="billingStatus" role="status" aria-live="polite">No account is signed in. Core workout logging remains available.</div>
  </div>
@@ -2307,7 +2307,9 @@ async function refreshBilling(){
   if(!data.user){overloadBillingToken='';sessionStorage.removeItem('overload_billing_token');$('billingPlan').textContent='FREE';billingMessage('Please sign in to your OVERLOAD account.');return}
   $('billingPlan').textContent=String(data.user.plan||'free').toUpperCase();
   $('billingLogout').disabled=false;$('billingPortal').disabled=data.user.plan==='free';
-  billingMessage('Signed in as '+data.user.email+'. Current membership: '+data.user.plan+'.');
+  $('billingVerify').disabled=!!data.user.email_verified;
+  $('billingMonthly').disabled=!data.user.email_verified;$('billingAnnual').disabled=!data.user.email_verified;$('billingLifetime').disabled=!data.user.email_verified;
+  billingMessage('Signed in as '+data.user.email+'. Email '+(data.user.email_verified?'verified':'not verified')+'. Current membership: '+data.user.plan+'.');
  }catch(error){billingMessage(error.message)}
 }
 async function billingAuth(mode){
@@ -2315,7 +2317,8 @@ async function billingAuth(mode){
  try{
   const data=await billingRequest('/v1/account/'+mode,{method:'POST',body:JSON.stringify({email,password})});
   overloadBillingToken=data.token;sessionStorage.setItem('overload_billing_token',data.token);
-  $('billingPassword').value='';await refreshBilling();
+  $('billingPassword').value='';await (async()=>{const params=new URLSearchParams(location.search);const verifyToken=params.get('verify');const resetToken=params.get('reset');if(resetToken)$('billingResetBox').hidden=false;if(verifyToken){try{const result=await billingRequest('/v1/account/verify-email',{method:'POST',body:JSON.stringify({token:verifyToken})});billingMessage(result.message||'Email verified.');history.replaceState(null,'',location.pathname)}catch(error){billingMessage(error.message)}}})();
+refreshBilling();
  }catch(error){billingMessage(error.message)}
 }
 async function billingCheckout(interval){
@@ -2323,6 +2326,9 @@ async function billingCheckout(interval){
  try{const data=await billingRequest('/v1/billing/checkout',{method:'POST',body:JSON.stringify({interval})});location.href=data.url}
  catch(error){billingMessage(error.message)}
 }
+$('billingVerify').onclick=async()=>{try{const data=await billingRequest('/v1/account/send-verification',{method:'POST'});billingMessage(data.message||'Verification email sent.')}catch(error){billingMessage(error.message)}};
+$('billingForgot').onclick=async()=>{const email=$('billingEmail').value.trim();if(!email){billingMessage('Enter your account email first.');return}try{const data=await billingRequest('/v1/account/password-reset-request',{method:'POST',body:JSON.stringify({email})});billingMessage(data.message||'Recovery instructions sent.')}catch(error){billingMessage(error.message)}};
+$('billingReset').onclick=async()=>{const resetToken=new URLSearchParams(location.search).get('reset');const password=$('billingNewPassword').value;if(!resetToken){billingMessage('No password reset link was found.');return}try{const data=await billingRequest('/v1/account/password-reset',{method:'POST',body:JSON.stringify({token:resetToken,password})});$('billingNewPassword').value='';$('billingResetBox').hidden=true;history.replaceState(null,'',location.pathname);billingMessage(data.message||'Password updated.')}catch(error){billingMessage(error.message)}};
 $('billingRegister').onclick=()=>billingAuth('register');
 $('billingLogin').onclick=()=>billingAuth('login');
 $('billingLogout').onclick=async()=>{try{await billingRequest('/v1/account/logout',{method:'POST'})}catch(_){}overloadBillingToken='';sessionStorage.removeItem('overload_billing_token');await refreshBilling();billingMessage('Signed out. Your local training records are unchanged.')};
