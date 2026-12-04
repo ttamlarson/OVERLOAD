@@ -174,15 +174,39 @@ export async function verifyAccessToken(token, env) {
   }
 }
 
+async function requirePremiumMembership(request, env) {
+  const membershipToken = String(request.headers.get("X-OVERLOAD-Membership") || "").trim();
+  if (membershipToken.length < 30 || membershipToken.length > 200) return { ok: false, status: 401, error: "Sign in to a verified OVERLOAD Premium account to use cloud services." };
+  const billingApi = String(env.BILLING_API_URL || "").replace(/\\/+$/, "");
+  if (!billingApi.startsWith("https://")) return { ok: false, status: 503, error: "Membership verification is not configured." };
+  try {
+    const fetcher = env.BILLING_FETCH || fetch;
+    const response = await fetcher(billingApi + "/v1/entitlement", {
+      headers: { authorization: "Bearer " + membershipToken, accept: "application/json" },
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000)
+    });
+    if (response.status === 401) return { ok: false, status: 401, error: "Your OVERLOAD session has expired. Sign in again." };
+    if (!response.ok) return { ok: false, status: 503, error: "Membership verification is temporarily unavailable. Try again later." };
+    const entitlement = await response.json();
+    if (entitlement?.plan !== "premium" || entitlement?.cloudServices !== true) return { ok: false, status: 403, error: "An active Premium subscription is required for AI and encrypted cloud sync." };
+    return { ok: true, accountId: entitlement.accountId };
+  } catch {
+    return { ok: false, status: 503, error: "Membership verification is temporarily unavailable. Try again later." };
+  }
+}
+
 export async function handleRequest(request, env) {
   const origin = request.headers.get("Origin") || "";
   const allowedOrigin = String(env.OVERLOAD_ALLOWED_ORIGIN || "");
   if (!allowedOrigin || origin !== allowedOrigin) return json({ error: "Origin not allowed." }, 403);
   const cors = { "access-control-allow-origin": allowedOrigin, "access-control-allow-credentials": "true", "vary": "Origin" };
-  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...cors, "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type, authorization", "access-control-max-age": "600" } });
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...cors, "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type, authorization, x-overload-membership", "access-control-max-age": "600" } });
   if (new URL(request.url).pathname !== "/v1/coach") return json({ error: "Not found." }, 404, cors);
   if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, cors);
   if (env.AI_ENABLED !== "true") return json({ error: "AI coaching is not enabled yet." }, 503, cors);
+  const membership = await requirePremiumMembership(request, env);
+  if (!membership.ok) return json({ error: membership.error }, membership.status, cors);
   const length = Number(request.headers.get("content-length") || 0);
   if (length > MAX_BODY_BYTES) return json({ error: "Request is too large." }, 413, cors);
   // The PWA is hosted on GitHub Pages, so Cloudflare Access cookies are
@@ -263,6 +287,8 @@ export async function handleSyncRequest(request, env) {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...cors, "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type, authorization", "access-control-max-age": "600" } });
   if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, cors);
   if (!env.SYNC_DB) return json({ error: "Encrypted sync storage is not configured." }, 503, cors);
+  const membership = await requirePremiumMembership(request, env);
+  if (!membership.ok) return json({ error: membership.error }, membership.status, cors);
   const authorization = request.headers.get("authorization") || "";
   const authToken = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
   if (!/^[a-f0-9]{64}$/.test(authToken)) return json({ error: "A valid sync credential is required." }, 401, cors);
