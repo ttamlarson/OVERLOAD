@@ -9,6 +9,7 @@ const sandbox = {
   window: {},
   document: { querySelector: selector => selector === 'meta[name="overload-ai-endpoint"]' ? meta : null },
   URL,
+  sessionStorage: { getItem: key => key === 'overload_billing_token' ? 'billing-session-token-1234567890' : null },
   fetch: async () => { throw new Error('network should not be called'); }
 };
 vm.runInNewContext(source, sandbox);
@@ -61,6 +62,7 @@ test('requires HTTPS and uses Access session credentials after consent', async (
   assert.equal(request.options.cache, 'no-store');
   assert.equal(request.options.referrerPolicy, 'no-referrer');
   assert.equal(request.options.headers.authorization, undefined);
+  assert.equal(request.options.headers['x-overload-membership'], 'billing-session-token-1234567890');
   assert.equal(JSON.parse(request.options.body).consent, true);
 });
 
