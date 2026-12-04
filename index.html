@@ -899,11 +899,21 @@ async function lookupBarcode(code){
     }
     const p=data.product;
     const ntr=p.nutriments||{};
-    const nutrientKeys={cal:'energy-kcal',pro:'proteins',carb:'carbohydrates',fat:'fat'};
+    const nutrientKeys={pro:'proteins',carb:'carbohydrates',fat:'fat'};
     const validApiValue=value=>value!==null&&value!==undefined&&value!==''&&Number.isFinite(Number(value))&&Number(value)>=0;
-    const hasServingValues=Object.values(nutrientKeys).some(key=>validApiValue(ntr[key+'_serving']));
-    const suffix=hasServingValues?'_serving':'_100g';
-    const values={};
+    const readCalories=suffix=>{
+      const kcal=ntr['energy-kcal'+suffix];
+      if(validApiValue(kcal))return Number(kcal);
+      const energy=ntr['energy'+suffix];
+      // Open Food Facts energy values are kJ; convert only when kcal is absent.
+      return validApiValue(energy)?Number(energy)/4.184:'';
+    };
+    // Never mix per-serving and per-100 g fields. A serving set is trusted only
+    // when calories and all three macros are present for that same basis.
+    const servingComplete=validApiValue(readCalories('_serving'))&&Object.values(nutrientKeys).every(key=>validApiValue(ntr[key+'_serving']));
+    const suffix=servingComplete?'_serving':'_100g';
+    const values={cal:'',pro:'',carb:'',fat:''};
+    values.cal=validApiValue(readCalories(suffix))?Math.round(readCalories(suffix)*10)/10:'';
     for(const [field,key] of Object.entries(nutrientKeys)){
       const value=ntr[key+suffix];
       values[field]=validApiValue(value)?Math.round(Number(value)*10)/10:'';
@@ -912,8 +922,12 @@ async function lookupBarcode(code){
       if(status)status.textContent='No usable nutrition values found. Enter details manually.';
       return null;
     }
+    const macrosComplete=['pro','carb','fat'].every(field=>validApiValue(values[field]));
+    const macroCalories=macrosComplete?(values.pro*4+values.carb*4+values.fat*9):null;
+    const calorieMismatch=macrosComplete&&validApiValue(values.cal)&&Math.abs(macroCalories-values.cal)>Math.max(50,values.cal*0.25);
+    const qualityWarning=calorieMismatch?'Nutrition database values do not agree: macro-derived energy is '+Math.round(macroCalories)+' kcal versus '+Math.round(values.cal)+' kcal. Check the package label before saving.':'';
     const name = p.product_name || p.generic_name || p.brands || ('Barcode '+cleaned);
-    barcodeBasis=hasServingValues?'serving':'per100g';
+    barcodeBasis=servingComplete?'serving':'per100g';
     $('famountWrap').classList.toggle('hidden',barcodeBasis!=='per100g');
     $('famount').value='';
     $('fname').value = name;
@@ -923,11 +937,11 @@ async function lookupBarcode(code){
     $('ffat').value = values.fat;
     $('fbarcode').value = cleaned;
     const basis=barcodeBasis==='serving'?('per serving'+(p.serving_size?' ('+p.serving_size+')':'')):'per 100 g';
-    if(status) status.textContent = barcodeBasis==='per100g'
-      ? 'Values per 100 g. Enter the known consumed amount in grams before adding; no serving size is assumed.'
-      : 'Values '+basis+'. Missing nutrients are not recorded; review values before adding.';
+    if(status) status.textContent = qualityWarning || (barcodeBasis==='per100g'
+      ? 'Values per 100 g. Enter the known consumed amount in grams before adding; no serving size is assumed. Missing nutrients remain blank.'
+      : 'Values '+basis+'. Missing nutrients remain blank; review values before adding.');
     toast('Product loaded');
-    return {name,...values,nutrients:values,code:cleaned,brands:p.brands||'',quantity:p.quantity||'',serving_size:p.serving_size||'',nutritionGrade:p.nutriscore_grade||p.nutrition_grade_fr||'',categories:(p.categories_tags||[]).slice(0,4).map(x=>x.replace(/^en:/,'').replace(/-/g,' ')).join(', '),allergens:(p.allergens_tags||[]).slice(0,5).map(x=>x.replace(/^en:/,'')).join(', '),ingredients:p.ingredients_text?String(p.ingredients_text).slice(0,240):'',basis:barcodeBasis};
+    return {name,...values,nutrients:values,code:cleaned,brands:p.brands||'',quantity:p.quantity||'',serving_size:p.serving_size||'',nutritionGrade:p.nutriscore_grade||p.nutrition_grade_fr||'',qualityWarning,categories:(p.categories_tags||[]).slice(0,4).map(x=>x.replace(/^en:/,'').replace(/-/g,' ')).join(', '),allergens:(p.allergens_tags||[]).slice(0,5).map(x=>x.replace(/^en:/,'')).join(', '),ingredients:p.ingredients_text?String(p.ingredients_text).slice(0,240):'',basis:barcodeBasis};
   }catch(err){
     if(status) status.textContent='Lookup failed. Check connection or enter manually.';
     toast('Lookup failed');
@@ -950,6 +964,7 @@ function showScanProduct(product,code){
     ['Carbs',nutrients.carb,'g'],['Fat',nutrients.fat,'g']
   ].map(([label,value,unit])=>'<div class="scan-nutrient"><span>'+label+'</span><strong>'+(value===''||value==null?'—':esc(value)+' '+unit)+'</strong></div>').join('');
   $('scanExtra').textContent=[
+    product.qualityWarning?('⚠ '+product.qualityWarning):'',
     product.nutritionGrade?('Nutri-Score '+product.nutritionGrade.toUpperCase()):'',
     product.categories?('Categories: '+product.categories):'',
     product.allergens?('Allergens: '+product.allergens):'',
