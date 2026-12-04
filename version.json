@@ -1,11 +1,12 @@
 {
   "app": "OVERLOAD",
-  "version": "5.15.31",
+  "version": "5.15.32",
   "releaseDate": "2026-12-04",
-  "notes": "Fix barcode scanner retry and camera startup control.",
+  "notes": "Add secure membership account service, billing controls and legal/support surfaces.",
   "releaseNotes": [
-    "Added a visible retry-camera control when barcode scanning cannot start",
-    "Fixed the missing retry control that prevented the scanner from opening",
-    "Retained the existing local data model and offline-first behaviour"
+    "Added an isolated Cloudflare account and membership Worker with separate staging and production databases",
+    "Added account registration, login, logout, entitlement lookup and safe account deletion",
+    "Added monthly, annual and lifetime checkout routing with signed webhook handling; live payment requires Stripe credentials and price IDs",
+    "Added privacy, terms and support draft pages and CI coverage for the billing Worker"
   ]
 }
