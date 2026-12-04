@@ -2317,7 +2317,7 @@ async function billingAuth(mode){
  try{
   const data=await billingRequest('/v1/account/'+mode,{method:'POST',body:JSON.stringify({email,password})});
   overloadBillingToken=data.token;sessionStorage.setItem('overload_billing_token',data.token);
-  $('billingPassword').value='';await (async()=>{const params=new URLSearchParams(location.search);const verifyToken=params.get('verify');const resetToken=params.get('reset');if(resetToken)$('billingResetBox').hidden=false;if(verifyToken){try{const result=await billingRequest('/v1/account/verify-email',{method:'POST',body:JSON.stringify({token:verifyToken})});billingMessage(result.message||'Email verified.');history.replaceState(null,'',location.pathname)}catch(error){billingMessage(error.message)}}})();
+  $('billingPassword').value='';await (async()=>{const params=new URLSearchParams(location.search);const verifyToken=params.get('verify');const resetToken=params.get('reset');if(resetToken)$('billingResetBox').hidden=false;if(verifyToken){try{const result=await billingRequest('/v1/account/verify-email',{method:'POST',body:JSON.stringify({token:verifyToken})});billingMessage(result.message||'Email verified.');history.replaceState(null,'',location.pathname);await refreshBilling()}catch(error){billingMessage(error.message)}}})();
 refreshBilling();
  }catch(error){billingMessage(error.message)}
 }
