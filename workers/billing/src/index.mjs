@@ -113,12 +113,16 @@ async function webhook(request, env) {
   try {
     const object = event.data?.object || {};
     const customerId = typeof object.customer === "string" ? object.customer : object.customer?.id;
-    if (event.type === "checkout.session.completed" && customerId) {
+    if (event.type === "checkout.session.completed") {
       const accountId = object.client_reference_id || object.metadata?.account_id;
       if (accountId) {
-        await env.BILLING_DB.prepare("UPDATE accounts SET stripe_customer_id=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(customerId, accountId).run();
-        if (object.mode === "payment" && object.metadata?.plan === "lifetime" && object.payment_status === "paid") await env.BILLING_DB.prepare("UPDATE accounts SET plan='lifetime',updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(accountId).run();
-        if (object.subscription && env.STRIPE_SECRET_KEY) {
+        if (customerId) {
+          await env.BILLING_DB.prepare("UPDATE accounts SET stripe_customer_id=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(customerId, accountId).run();
+        }
+        if (object.mode === "payment" && object.metadata?.plan === "lifetime" && object.payment_status === "paid") {
+          await env.BILLING_DB.prepare("UPDATE accounts SET plan='lifetime',updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(accountId).run();
+        }
+        if (object.subscription && customerId && env.STRIPE_SECRET_KEY) {
           const sub = await stripe(env.STRIPE_SECRET_KEY, "subscriptions/" + object.subscription);
           const plan = ["active", "trialing"].includes(sub.status) ? "premium" : "free";
           await env.BILLING_DB.prepare("UPDATE accounts SET plan=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(plan, accountId).run();
