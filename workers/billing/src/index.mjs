@@ -127,7 +127,7 @@ async function webhook(request, env) {
     }
     if (["customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted"].includes(event.type) && customerId) {
       const plan = ["active", "trialing"].includes(object.status) && event.type !== "customer.subscription.deleted" ? "premium" : "free";
-      await env.BILLING_DB.prepare("UPDATE accounts SET plan=?,updated_at=CURRENT_TIMESTAMP WHERE stripe_customer_id=?").bind(plan, customerId).run();
+      await env.BILLING_DB.prepare("UPDATE accounts SET plan=CASE WHEN plan='lifetime' THEN 'lifetime' ELSE ? END,updated_at=CURRENT_TIMESTAMP WHERE stripe_customer_id=?").bind(plan, customerId).run();
     }
     await env.BILLING_DB.prepare("UPDATE billing_events SET processed_at=CURRENT_TIMESTAMP WHERE provider_event_id=?").bind(event.id).run();
     return json({ received: true });
