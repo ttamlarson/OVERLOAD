@@ -113,12 +113,16 @@ async function webhook(request, env) {
   try {
     const object = event.data?.object || {};
     const customerId = typeof object.customer === "string" ? object.customer : object.customer?.id;
-    if (event.type === "checkout.session.completed" && customerId) {
+    if (event.type === "checkout.session.completed") {
       const accountId = object.client_reference_id || object.metadata?.account_id;
       if (accountId) {
-        await env.BILLING_DB.prepare("UPDATE accounts SET stripe_customer_id=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(customerId, accountId).run();
-        if (object.mode === "payment" && object.metadata?.plan === "lifetime" && object.payment_status === "paid") await env.BILLING_DB.prepare("UPDATE accounts SET plan='lifetime',updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(accountId).run();
-        if (object.subscription && env.STRIPE_SECRET_KEY) {
+        if (customerId) {
+          await env.BILLING_DB.prepare("UPDATE accounts SET stripe_customer_id=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(customerId, accountId).run();
+        }
+        if (object.mode === "payment" && object.metadata?.plan === "lifetime" && object.payment_status === "paid") {
+          await env.BILLING_DB.prepare("UPDATE accounts SET plan='lifetime',updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(accountId).run();
+        }
+        if (object.subscription && customerId && env.STRIPE_SECRET_KEY) {
           const sub = await stripe(env.STRIPE_SECRET_KEY, "subscriptions/" + object.subscription);
           const plan = ["active", "trialing"].includes(sub.status) ? "premium" : "free";
           await env.BILLING_DB.prepare("UPDATE accounts SET plan=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(plan, accountId).run();
@@ -127,7 +131,10 @@ async function webhook(request, env) {
     }
     if (["customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted"].includes(event.type) && customerId) {
       const plan = ["active", "trialing"].includes(object.status) && event.type !== "customer.subscription.deleted" ? "premium" : "free";
-      await env.BILLING_DB.prepare("UPDATE accounts SET plan=?,updated_at=CURRENT_TIMESTAMP WHERE stripe_customer_id=?").bind(plan, customerId).run();
+      await env.BILLING_DB.prepare("UPDATE accounts SET plan=CASE WHEN plan='lifetime' THEN 'lifetime' ELSE ? END,updated_at=CURRENT_TIMESTAMP WHERE stripe_customer_id=?").bind(plan, customerId).run();
+    }
+    if (event.type === "charge.refunded" && customerId && object.refunded === true) {
+      await env.BILLING_DB.prepare("UPDATE accounts SET plan='free',updated_at=CURRENT_TIMESTAMP WHERE stripe_customer_id=? AND plan='lifetime'").bind(customerId).run();
     }
     await env.BILLING_DB.prepare("UPDATE billing_events SET processed_at=CURRENT_TIMESTAMP WHERE provider_event_id=?").bind(event.id).run();
     return json({ received: true });
