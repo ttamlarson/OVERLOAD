@@ -141,3 +141,26 @@ test("acknowledges an already processed Stripe event without applying it twice",
   assert.deepEqual(await response.json(), { received: true, duplicate: true });
   assert.equal(db.statements.length, 1);
 });
+
+
+test("grants paid lifetime checkout even when Stripe omits a customer ID", async () => {
+  const db = fakeBillingDb();
+  const event = {
+    id: "evt_lifetime_without_customer_test", type: "checkout.session.completed",
+    data: { object: {
+      id: "cs_lifetime_without_customer",
+      client_reference_id: "account-lifetime-no-customer",
+      mode: "payment", payment_status: "paid",
+      metadata: { account_id: "account-lifetime-no-customer", plan: "lifetime" }
+    } }
+  };
+  const response = await worker.fetch(await signedWebhook(event), {
+    BILLING_DB: db, STRIPE_WEBHOOK_SECRET: webhookSecret
+  });
+  assert.equal(response.status, 200);
+  assert.ok(db.statements.some(row =>
+    row.sql.includes("SET plan='lifetime'") &&
+    row.values.includes("account-lifetime-no-customer")
+  ));
+  assert.equal(db.statements.some(row => row.sql.includes("SET stripe_customer_id")), false);
+});
