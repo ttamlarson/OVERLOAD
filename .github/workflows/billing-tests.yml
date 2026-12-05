@@ -1,0 +1,17 @@
+name: OVERLOAD Billing Tests
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+jobs:
+  billing-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check billing Worker syntax
+        run: node --check workers/billing/src/index.mjs
+      - name: Run billing Worker tests
+        run: node --test workers/billing/test/worker.test.mjs
