@@ -197,3 +197,21 @@ test("membership verification outage fails closed for AI requests", async () => 
   }), { OVERLOAD_ALLOWED_ORIGIN: "https://app.example", AI_ENABLED: "true", BILLING_API_URL: "https://billing.example", BILLING_FETCH: async () => { throw new Error("billing unavailable"); } });
   assert.equal(response.status, 503);
 });
+
+
+test("accepts server-verified Owner Pro for AI and cloud services", async () => {
+  const response = await handleRequest(new Request("https://api.example/v1/coach", {
+    method: "POST",
+    headers: { Origin: "https://app.example", "X-OVERLOAD-Membership": "owner-session-token-12345678901234567890" },
+    body: "{}"
+  }), {
+    OVERLOAD_ALLOWED_ORIGIN: "https://app.example",
+    AI_ENABLED: "true",
+    BILLING_API_URL: "https://billing.example",
+    BILLING_FETCH: async () => new Response(JSON.stringify({
+      plan: "owner", owner: true, entitled: true, cloudServices: true, accountId: "owner-account"
+    }), { status: 200, headers: { "content-type": "application/json" } }),
+    AI_RATE_LIMITER: { limit: async () => ({ success: true }) }
+  });
+  assert.equal(response.status, 400);
+});

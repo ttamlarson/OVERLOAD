@@ -37,3 +37,33 @@ test("returns a JSON 404 for unknown routes", async () => {
   const response = await worker.fetch(new Request("https://billing.example/nope"), {});
   assert.equal(response.status, 404);
 });
+
+
+test("configured owner receives permanent Pro entitlement without Stripe", async () => {
+  const db = {
+    prepare() {
+      return { bind() { return { first: async () => ({
+        id: "owner-account", email: "owner@example.com", plan: "free",
+        stripe_customer_id: null, email_verified_at: null
+      }) }; } };
+    }
+  };
+  const env = { BILLING_DB: db, OWNER_ACCOUNT_EMAIL: "OWNER@example.com" };
+  const token = "owner-session-token-12345678901234567890";
+  const entitlement = await worker.fetch(new Request("https://billing.example/v1/entitlement", {
+    headers: { Authorization: "Bearer " + token }
+  }), env);
+  assert.equal(entitlement.status, 200);
+  const data = await entitlement.json();
+  assert.equal(data.plan, "owner");
+  assert.equal(data.owner, true);
+  assert.equal(data.entitled, true);
+  assert.equal(data.cloudServices, true);
+
+  const checkout = await worker.fetch(new Request("https://billing.example/v1/billing/checkout", {
+    method: "POST", headers: { Authorization: "Bearer " + token, "content-type": "application/json" },
+    body: JSON.stringify({ interval: "monthly" })
+  }), env);
+  assert.equal(checkout.status, 403);
+  assert.match((await checkout.json()).error, /permanently unlocked/i);
+});
