@@ -52,7 +52,7 @@ async function signedWebhook(event) {
     body: raw
   });
 }
-function fakeBillingDb() {
+function fakeBillingDb(processedAt = null) {
   const statements = [];
   return {
     statements,
@@ -61,7 +61,7 @@ function fakeBillingDb() {
       statements.push(query);
       return {
         bind(...values) { query.values = values; return this; },
-        async first() { return null; },
+        async first() { return processedAt ? { processed_at: processedAt } : null; },
         async run() { return { success: true, meta: { changes: 1 } }; }
       };
     }
@@ -114,4 +114,30 @@ test("a full refund revokes lifetime entitlement only", async () => {
   assert.ok(refund);
   assert.match(refund.sql, /AND plan='lifetime'/);
   assert.deepEqual(refund.values, ["cus_lifetime_test"]);
+});
+
+
+test("rejects an invalid Stripe signature before touching billing data", async () => {
+  const db = fakeBillingDb();
+  const response = await worker.fetch(new Request("https://billing.example/v1/billing/webhook", {
+    method: "POST",
+    headers: { "Stripe-Signature": "t=1,v1=invalid" },
+    body: JSON.stringify({ id: "evt_bad_signature", type: "charge.refunded", data: { object: {} } })
+  }), { BILLING_DB: db, STRIPE_WEBHOOK_SECRET: webhookSecret });
+  assert.equal(response.status, 400);
+  assert.equal(db.statements.length, 0);
+});
+
+test("acknowledges an already processed Stripe event without applying it twice", async () => {
+  const db = fakeBillingDb("2026-12-05T00:00:00.000Z");
+  const event = {
+    id: "evt_duplicate_refund_test", type: "charge.refunded",
+    data: { object: { id: "ch_duplicate_test", customer: "cus_lifetime_test", refunded: true } }
+  };
+  const response = await worker.fetch(await signedWebhook(event), {
+    BILLING_DB: db, STRIPE_WEBHOOK_SECRET: webhookSecret
+  });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { received: true, duplicate: true });
+  assert.equal(db.statements.length, 1);
 });
