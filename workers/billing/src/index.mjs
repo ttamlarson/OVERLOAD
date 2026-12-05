@@ -129,6 +129,9 @@ async function webhook(request, env) {
       const plan = ["active", "trialing"].includes(object.status) && event.type !== "customer.subscription.deleted" ? "premium" : "free";
       await env.BILLING_DB.prepare("UPDATE accounts SET plan=CASE WHEN plan='lifetime' THEN 'lifetime' ELSE ? END,updated_at=CURRENT_TIMESTAMP WHERE stripe_customer_id=?").bind(plan, customerId).run();
     }
+    if (event.type === "charge.refunded" && customerId && object.refunded === true) {
+      await env.BILLING_DB.prepare("UPDATE accounts SET plan='free',updated_at=CURRENT_TIMESTAMP WHERE stripe_customer_id=? AND plan='lifetime'").bind(customerId).run();
+    }
     await env.BILLING_DB.prepare("UPDATE billing_events SET processed_at=CURRENT_TIMESTAMP WHERE provider_event_id=?").bind(event.id).run();
     return json({ received: true });
   } catch (error) { console.error("OVERLOAD webhook processing failed", String(error?.message || error)); return json({ error: "Event processing failed." }, 500); }
