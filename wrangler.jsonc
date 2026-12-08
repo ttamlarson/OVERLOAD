@@ -18,8 +18,8 @@
     "SUPABASE_URL": "https://YOUR_PROJECT.supabase.co",
     "EXRTN_SUCCESS_URL": "https://ttamlarson.github.io/OVERLOAD/?billing=success",
     "EXRTN_CANCEL_URL": "https://ttamlarson.github.io/OVERLOAD/?billing=cancelled",
-    "STRIPE_PRICE_MONTHLY": "price_REPLACE_MONTHLY",
-    "STRIPE_PRICE_ANNUAL": "price_REPLACE_ANNUAL"
+    "STRIPE_PRICE_MONTHLY": "price_1UkNCAAfaAE6h3ivmP2r0OEy",
+    "STRIPE_PRICE_ANNUAL": "price_1UkNCHAfaAE6h3ivatiy0Lp5"
   },
   "d1_databases": [
     {
@@ -46,8 +46,8 @@
       "SUPABASE_URL": "https://YOUR_PROJECT.supabase.co",
       "EXRTN_SUCCESS_URL": "https://ttamlarson.github.io/OVERLOAD/?billing=success",
       "EXRTN_CANCEL_URL": "https://ttamlarson.github.io/OVERLOAD/?billing=cancelled",
-      "STRIPE_PRICE_MONTHLY": "price_REPLACE_MONTHLY",
-      "STRIPE_PRICE_ANNUAL": "price_REPLACE_ANNUAL"
+      "STRIPE_PRICE_MONTHLY": "price_1UkNCAAfaAE6h3ivmP2r0OEy",
+      "STRIPE_PRICE_ANNUAL": "price_1UkNCHAfaAE6h3ivatiy0Lp5"
     },
     "d1_databases": [
       {
