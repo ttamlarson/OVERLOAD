@@ -1,22 +1,16 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "overload",
+  "name": "exrtn-billing-staging",
   "main": "workers/ai-coach/src/index.mjs",
   "compatibility_date": "2026-11-24",
-  "observability": {
-    "enabled": true
-  },
+  "observability": { "enabled": true },
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
-    "run_worker_first": [
-      "/v1/coach*",
-      "/v1/sync*",
-      "/v1/billing*"
-    ]
+    "run_worker_first": ["/v1/coach*", "/v1/sync*", "/v1/billing*"]
   },
   "vars": {
-    "AI_ENABLED": "true",
+    "AI_ENABLED": "false",
     "AI_API_BASE_URL": "https://api.openai.com/v1/chat/completions",
     "AI_MODEL": "gpt-4o-mini",
     "OVERLOAD_ALLOWED_ORIGIN": "https://ttamlarson.github.io",
@@ -27,22 +21,48 @@
     "STRIPE_PRICE_MONTHLY": "price_REPLACE_MONTHLY",
     "STRIPE_PRICE_ANNUAL": "price_REPLACE_ANNUAL"
   },
+  "d1_databases": [
+    {
+      "binding": "SYNC_DB",
+      "database_name": "exrtn-subscriptions-staging",
+      "database_id": "7e71b281-5dbf-4419-9d43-2eca1c57bc51",
+      "migrations_dir": "migrations"
+    }
+  ],
   "ratelimits": [
     {
       "name": "AI_RATE_LIMITER",
       "namespace_id": "3104",
-      "simple": {
-        "limit": 10,
-        "period": 60
-      }
+      "simple": { "limit": 10, "period": 60 }
     }
   ],
-  "d1_databases": [
-    {
-      "binding": "SYNC_DB",
-      "database_name": "overload-encrypted-sync",
-      "database_id": "d9fc263b-9ec0-4006-be57-031a314d4006",
-      "migrations_dir": "migrations"
-    }
-  ]
+  "previews": {
+    "vars": {
+      "AI_ENABLED": "false",
+      "AI_API_BASE_URL": "https://api.openai.com/v1/chat/completions",
+      "AI_MODEL": "gpt-4o-mini",
+      "OVERLOAD_ALLOWED_ORIGIN": "https://ttamlarson.github.io",
+      "EXRTN_ALLOWED_ORIGIN": "https://ttamlarson.github.io",
+      "SUPABASE_URL": "https://YOUR_PROJECT.supabase.co",
+      "EXRTN_SUCCESS_URL": "https://ttamlarson.github.io/OVERLOAD/?billing=success",
+      "EXRTN_CANCEL_URL": "https://ttamlarson.github.io/OVERLOAD/?billing=cancelled",
+      "STRIPE_PRICE_MONTHLY": "price_REPLACE_MONTHLY",
+      "STRIPE_PRICE_ANNUAL": "price_REPLACE_ANNUAL"
+    },
+    "d1_databases": [
+      {
+        "binding": "SYNC_DB",
+        "database_name": "exrtn-subscriptions-staging",
+        "database_id": "7e71b281-5dbf-4419-9d43-2eca1c57bc51",
+        "migrations_dir": "migrations"
+      }
+    ],
+    "ratelimits": [
+      {
+        "name": "AI_RATE_LIMITER",
+        "namespace_id": "3104",
+        "simple": { "limit": 10, "period": 60 }
+      }
+    ]
+  }
 }
