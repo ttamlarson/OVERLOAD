@@ -61,10 +61,10 @@ Never deploy with example placeholders as if they were real provider configurati
 - Verify free accounts receive HTTP 402 from AI endpoints; active/trialing accounts succeed.
 - Verify checkout, successful payment, renewal, cancellation, failed payment and webhook replay.
 - Verify webhook signature rejection, event idempotency and user/Stripe customer ownership.
-- Add password reset, account deletion and billing portal flows before public launch.
+- Password-reset UI and the authenticated billing-portal route exist, but must be end-to-end tested after Supabase and Stripe secrets are configured. Account deletion is not implemented and remains a public-launch blocker.
 - Complete privacy policy, terms, cancellation/refund disclosures, support contact and Australian consumer-law review.
 - Test migration and rollback on a non-production D1 database first.
 
 ## Current limitations
 
-This is an integration foundation, not a production launch. The static client config is intentionally blank and Stripe/Supabase provider credentials have not been supplied. Password reset, account deletion, billing portal and full subscription lifecycle QA remain release blockers. No payment can be taken until external configuration is completed.
+This is an integration foundation, not a production launch. The static client config is intentionally blank and Supabase/Stripe Worker credentials have not been supplied. The Stripe product and live recurring prices are created, but checkout and webhooks remain fail-closed until the Worker API key and webhook secret are installed. Password reset and the billing portal are implemented but unverified; account deletion and full subscription lifecycle QA remain release blockers. No payment can be taken through EXRTN until external configuration is completed.
