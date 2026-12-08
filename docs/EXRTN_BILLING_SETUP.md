@@ -23,11 +23,12 @@ Allow the exact deployed EXRTN origin and success/cancel URLs in Supabase Auth. 
 
 ### 2. Stripe
 
-Create two recurring AUD prices:
-- Monthly: A$9.99 / month.
-- Annual: A$69.99 / year.
+Live Stripe product has been created separately from the existing OVERLOAD product:
+- Product: `prod_Vlv2PIre6rKFIs` (`EXRTN — Premium`)
+- Monthly: A$9.99 / month — `price_1UkNCAAfaAE6h3ivmP2r0OEy`
+- Annual: A$69.99 / year — `price_1UkNCHAfaAE6h3ivatiy0Lp5`
 
-Set Worker vars `STRIPE_PRICE_MONTHLY` and `STRIPE_PRICE_ANNUAL` to their Stripe Price IDs. Set these secrets without committing them:
+Both prices are live-mode AUD recurring prices. The isolated staging Wrangler configuration references these IDs. They are not yet enabled for customer checkout because the staging Worker still needs the Stripe API secret and Supabase project configuration. Set these secrets without committing them:
 - `STRIPE_SECRET_KEY`
 - `STRIPE_WEBHOOK_SECRET`
 
