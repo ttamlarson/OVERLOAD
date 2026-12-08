@@ -63,7 +63,7 @@ test("signed checkout webhook fails closed when the Stripe API secret is missing
   const request = new Request("https://worker.example/v1/billing/webhook", {
     method: "POST", body: raw, headers: { "stripe-signature": `t=${timestamp},v1=${signature}` }
   });
-  const response = await handleBillingRequest(request, { STRIPE_WEBHOOK_SECRET: secret, SYNC_DB: {} });
+  const response = await handleBillingRequest(request, { STRIPE_WEBHOOK_SECRET: secret, SYNC_DB: { prepare() { return { bind() { return this; }, async first() { return null; } }; } } });
   assert.equal(response.status, 503);
   assert.deepEqual(await response.json(), { error: "Stripe API credentials unavailable" });
 });
