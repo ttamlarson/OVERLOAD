@@ -2,7 +2,7 @@ name: Validate OVERLOAD
 on:
   pull_request:
   push:
-    branches: [main, exrtn-preview]
+    branches: [main, exrtn-preview, exrtn-subscriptions]
 jobs:
   coach-engine-tests:
     runs-on: ubuntu-latest
@@ -11,6 +11,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check EXRTN account client syntax
+        run: node --check exrtn-account.js
       - name: Check application JavaScript and PWA metadata
         run: |
           node --check beta-feedback.js
@@ -18,6 +20,8 @@ jobs:
           node --check sync-client.js
           node --check ai-coach-client.js
           node --check commercial-demo.js
+          node --check exrtn-config.js
+          node --check workers/ai-coach/src/billing.mjs
           node --check sw.js
           node --check update.js
           node --check workers/ai-coach/src/index.mjs
@@ -66,4 +70,4 @@ jobs:
           console.log(`Validated ${scripts.length} inline script blocks and PWA JSON metadata.`);
           NODE
       - name: Run coaching engine and AI API tests
-        run: node --test tests/ai-coach-client.test.mjs tests/backup-validation.test.js tests/encrypted-sync-client.test.mjs tests/coach-engine.test.js tests/muscle-map.test.js tests/personal-records.test.js tests/programme-templates.test.js workers/ai-coach/test/worker.test.mjs
+        run: node --test tests/ai-coach-client.test.mjs tests/backup-validation.test.js tests/encrypted-sync-client.test.mjs tests/coach-engine.test.js tests/muscle-map.test.js tests/personal-records.test.js tests/programme-templates.test.js workers/ai-coach/test/worker.test.mjs tests/exrtn-billing.test.mjs
