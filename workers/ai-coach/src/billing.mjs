@@ -74,13 +74,15 @@ export async function handleBillingRequest(request,env){
     if(raw.length>1024*1024)return json({error:"Payload too large"},413);
     if(!await signatureValid(raw,request.headers.get("stripe-signature"),env.STRIPE_WEBHOOK_SECRET))return json({error:"Invalid webhook signature"},400);
     if(!env.SYNC_DB)return json({error:"Billing storage unavailable"},503);
-    let event;try{event=JSON.parse(raw)}catch{return json({error:"Invalid event"},400,cors)}
+    let event;try{event=JSON.parse(raw)}catch{return json({error:"Invalid event"},400)}
     const already=await env.SYNC_DB.prepare("SELECT stripe_event_id FROM exrtn_billing_events WHERE stripe_event_id=?").bind(event.id).first();
     if(already)return json({received:true,duplicate:true});
     const obj=event.data?.object;
     try{
       if(event.type==="checkout.session.completed"&&obj?.mode==="subscription"&&obj.subscription&&obj.client_reference_id){
+        if(!env.STRIPE_SECRET_KEY)return json({error:"Stripe API credentials unavailable"},503);
         const customerId=typeof obj.customer==="string"?obj.customer:obj.customer?.id;
+        if(!customerId)return json({error:"Checkout event has no customer"},400);
         await env.SYNC_DB.prepare("INSERT INTO exrtn_billing_customers(user_id,stripe_customer_id,created_at,updated_at) VALUES(?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET stripe_customer_id=excluded.stripe_customer_id,updated_at=excluded.updated_at")
           .bind(obj.client_reference_id,customerId,new Date().toISOString(),new Date().toISOString()).run();
         const sub=await fetch("https://api.stripe.com/v1/subscriptions/"+encodeURIComponent(obj.subscription),{headers:{authorization:"Bearer "+env.STRIPE_SECRET_KEY}});
@@ -93,7 +95,7 @@ export async function handleBillingRequest(request,env){
       }
       await env.SYNC_DB.prepare("INSERT INTO exrtn_billing_events(stripe_event_id,event_type,processed_at) VALUES(?,?,?)").bind(event.id,event.type,new Date().toISOString()).run();
       return json({received:true});
-    }catch{return json({error:"Webhook processing failed; Stripe will retry"},500,cors)}
+    }catch{return json({error:"Webhook processing failed; Stripe will retry"},500)}
   }
   const cors=originHeaders(request,env);if(!cors)return json({error:"Origin not allowed"},403);
   if(request.method==="OPTIONS")return new Response(null,{status:204,headers:cors});
