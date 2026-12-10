@@ -6,7 +6,7 @@ This branch contains the isolated EXRTN account and billing implementation. It i
 
 The dedicated Cloudflare D1 database `exrtn-subscriptions-staging` (UUID `7e71b281-5dbf-4419-9d43-2eca1c57bc51`) holds the staging billing schema. The staging Worker is `exrtn-billing-staging`; it has no production route and must never be pointed at the OVERLOAD production database. Wrangler's default and preview bindings now both target this staging database. AI is disabled in staging until its provider credentials and controls are configured.
 
-The Supabase URL/public key and Stripe price IDs/secrets have not yet been configured. Signup and checkout therefore cannot complete yet; the API must fail closed rather than accept demo entitlements.
+The EXRTN Supabase project URL and browser-safe publishable key are now configured in `exrtn-config.js` on both staging branches. The Worker `SUPABASE_URL` variable is configured in Cloudflare and in `wrangler.jsonc`. The staging D1 billing schema is present and verified. Supabase dashboard Auth URL allowlists and signing algorithm still require verification in the Supabase dashboard. Stripe price IDs are configured; checkout remains fail-closed until the Stripe API and webhook secrets are installed.
 
 ## Services and required configuration
 
@@ -19,7 +19,7 @@ Set:
 - `supabaseUrl` in `exrtn-config.js` to the same project URL.
 - `supabaseAnonKey` in `exrtn-config.js` to the public anon/publishable key only. Never put a service-role key in browser code.
 
-Allow the exact deployed EXRTN origin and success/cancel URLs in Supabase Auth. The browser stores the short-lived auth session in sessionStorage, not localStorage. Do not disable email confirmation for production.
+Set the Supabase Site URL to `https://ttamlarson.github.io/OVERLOAD/`. Add the exact redirect allowlist entry `https://ttamlarson.github.io/OVERLOAD/**` (or the exact page path used by the app) and verify password-recovery redirects return to `https://ttamlarson.github.io/OVERLOAD/`. Verify the project's JWT signing algorithm is ES256 or RS256; the Worker intentionally rejects legacy HS256 tokens. Allow the exact deployed EXRTN origin and success/cancel URLs in Supabase Auth. The browser stores the short-lived auth session in sessionStorage, not localStorage. Do not disable email confirmation for production.
 
 ### 2. Stripe
 
@@ -67,4 +67,4 @@ Never deploy with example placeholders as if they were real provider configurati
 
 ## Current limitations
 
-This is an integration foundation, not a production launch. The static client config is intentionally blank and Supabase/Stripe Worker credentials have not been supplied. The Stripe product and live recurring prices are created, but checkout and webhooks remain fail-closed until the Worker API key and webhook secret are installed. Password reset and the billing portal are implemented but unverified; account deletion and full subscription lifecycle QA remain release blockers. No payment can be taken through EXRTN until external configuration is completed.
+This is an integration foundation, not a production launch. The static client config now contains the Supabase project URL and public publishable key. The Stripe API secret and webhook signing secret are still absent from the staging Worker. The Stripe product and live recurring prices are created, but checkout and webhooks remain fail-closed until the Worker API key and webhook secret are installed. Password reset and the billing portal are implemented but unverified; account deletion and full subscription lifecycle QA remain release blockers. No payment can be taken through EXRTN until external configuration is completed.
