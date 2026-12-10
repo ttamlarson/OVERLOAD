@@ -2,6 +2,6 @@
    never place service-role or Stripe secret keys in this file. */
 window.EXRTN_CONFIG = Object.freeze({
   supabaseUrl: "https://myrxcuiojypesynaukir.supabase.co",
-  supabaseAnonKey: "",
+  supabaseAnonKey: "sb_publishable_8M6Ye6IkP2mELbmXx3MkmQ_R9oCxFP0",
   billingApi: "https://exrtn-billing-staging.ttamlarson.workers.dev"
 });
