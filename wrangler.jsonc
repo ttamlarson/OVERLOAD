@@ -3,11 +3,17 @@
   "name": "exrtn-billing-staging",
   "main": "workers/ai-coach/src/index.mjs",
   "compatibility_date": "2026-11-24",
-  "observability": { "enabled": true },
+  "observability": {
+    "enabled": true
+  },
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
-    "run_worker_first": ["/v1/coach*", "/v1/sync*", "/v1/billing*"]
+    "run_worker_first": [
+      "/v1/coach*",
+      "/v1/sync*",
+      "/v1/billing*"
+    ]
   },
   "vars": {
     "AI_ENABLED": "false",
@@ -17,9 +23,7 @@
     "EXRTN_ALLOWED_ORIGIN": "https://ttamlarson.github.io",
     "SUPABASE_URL": "https://myrxcuiojypesynaukir.supabase.co",
     "EXRTN_SUCCESS_URL": "https://ttamlarson.github.io/OVERLOAD/?billing=success",
-    "EXRTN_CANCEL_URL": "https://ttamlarson.github.io/OVERLOAD/?billing=cancelled",
-    "STRIPE_PRICE_MONTHLY": "price_1UkNCAAfaAE6h3ivmP2r0OEy",
-    "STRIPE_PRICE_ANNUAL": "price_1UkNCHAfaAE6h3ivatiy0Lp5"
+    "EXRTN_CANCEL_URL": "https://ttamlarson.github.io/OVERLOAD/?billing=cancelled"
   },
   "d1_databases": [
     {
@@ -33,7 +37,10 @@
     {
       "name": "AI_RATE_LIMITER",
       "namespace_id": "3104",
-      "simple": { "limit": 10, "period": 60 }
+      "simple": {
+        "limit": 10,
+        "period": 60
+      }
     }
   ],
   "previews": {
@@ -45,9 +52,7 @@
       "EXRTN_ALLOWED_ORIGIN": "https://ttamlarson.github.io",
       "SUPABASE_URL": "https://myrxcuiojypesynaukir.supabase.co",
       "EXRTN_SUCCESS_URL": "https://ttamlarson.github.io/OVERLOAD/?billing=success",
-      "EXRTN_CANCEL_URL": "https://ttamlarson.github.io/OVERLOAD/?billing=cancelled",
-      "STRIPE_PRICE_MONTHLY": "price_1UkNCAAfaAE6h3ivmP2r0OEy",
-      "STRIPE_PRICE_ANNUAL": "price_1UkNCHAfaAE6h3ivatiy0Lp5"
+      "EXRTN_CANCEL_URL": "https://ttamlarson.github.io/OVERLOAD/?billing=cancelled"
     },
     "d1_databases": [
       {
@@ -61,7 +66,10 @@
       {
         "name": "AI_RATE_LIMITER",
         "namespace_id": "3104",
-        "simple": { "limit": 10, "period": 60 }
+        "simple": {
+          "limit": 10,
+          "period": 60
+        }
       }
     ]
   }
