@@ -23,20 +23,25 @@ Set the Supabase Site URL to `https://ttamlarson.github.io/OVERLOAD/`. Add the e
 
 ### 2. Stripe
 
-Live Stripe product has been created separately from the existing OVERLOAD product:
+The connected live Stripe account already has an EXRTN product and two live AUD recurring prices:
 - Product: `prod_Vlv2PIre6rKFIs` (`EXRTN — Premium`)
 - Monthly: A$9.99 / month — `price_1UkNCAAfaAE6h3ivmP2r0OEy`
 - Annual: A$69.99 / year — `price_1UkNCHAfaAE6h3ivatiy0Lp5`
 
-Both prices are live-mode AUD recurring prices. The isolated staging Wrangler configuration references these IDs. They are not yet enabled for customer checkout because the staging Worker still needs the Stripe API secret and Supabase project configuration. Set these secrets without committing them:
-- `STRIPE_SECRET_KEY`
-- `STRIPE_WEBHOOK_SECRET`
+**These are live-mode prices. They have deliberately been removed from the staging Worker configuration. Do not add them to staging or use a live Stripe secret for staging tests.** The staging checkout must remain fail-closed until test-mode prices and a test-mode API key/webhook secret are available. The currently connected Stripe connector exposes only the live account context, so test-mode resources cannot be created or inspected through that connection.
 
-For staging, configure the webhook at:
+For staging, create a separate test-mode EXRTN product with A$9.99 monthly and A$69.99 annual recurring prices, then set the resulting test price IDs as staging-only Worker variables:
+- `STRIPE_PRICE_MONTHLY`
+- `STRIPE_PRICE_ANNUAL`
+
+Set staging Worker secrets without committing them:
+- `STRIPE_SECRET_KEY` (test-mode key beginning `sk_test_`)
+- `STRIPE_WEBHOOK_SECRET` (signing secret for the staging test-mode webhook)
+
+For staging, configure the test-mode webhook at:
 `https://exrtn-billing-staging.ttamlarson.workers.dev/v1/billing/webhook`
 
 Subscribe to `checkout.session.completed`, `customer.subscription.updated`, and `customer.subscription.deleted`. The webhook validates Stripe's timestamped HMAC signature and records event IDs for idempotency. Card details are collected by Stripe Checkout and are not stored by EXRTN. Create a separate production webhook only after a separate production Worker and database are provisioned.
-
 ### 3. Cloudflare
 
 The staging D1 database is already provisioned and its billing schema has been applied. Never apply the EXRTN migration to the existing OVERLOAD encrypted-sync database. Before production, provision a separate production D1 database and apply `migrations/0002_exrtn_billing.sql` to it.
