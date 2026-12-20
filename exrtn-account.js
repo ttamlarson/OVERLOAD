@@ -50,9 +50,14 @@
       if(session?.expires_at&&session.expires_at*1000<Date.now()+60000&&session.refresh_token){const refreshed=await auth('token?grant_type=refresh_token',{refresh_token:session.refresh_token});saveSession(refreshed);}
       const data=await apiCall('/v1/billing/status');
       subscription=data.subscription;
-      $('exAuthPlan').textContent=data.plan==='subscription'
-        ?'Subscription active · '+(data.subscription.status||'active')+(data.subscription.current_period_end?' · renews/ends '+new Date(data.subscription.current_period_end*1000).toLocaleDateString():'')
-        :'Free plan · Core local training is available. Choose a plan to unlock subscription services.';
+      const owner=data.isOwner===true||data.plan==='owner';
+      if(owner)subscription={isOwner:true};
+      $('exAuthPlan').textContent=owner
+        ?'OWNER ACCESS · Lifetime premium access. No subscription or payment required.'
+        :data.plan==='subscription'
+          ?'Subscription active · '+(data.subscription.status||'active')+(data.subscription.current_period_end?' · renews/ends '+new Date(data.subscription.current_period_end*1000).toLocaleDateString():'')
+          :'Free plan · Core local training is available. Choose a plan to unlock subscription services.';
+      overlay.querySelectorAll('[data-checkout],[data-auth="portal"]').forEach(button=>button.hidden=owner);
       message('');
     }catch(e){$('exAuthPlan').textContent='Could not verify subscription status.';message(e.message);}
   }
@@ -88,7 +93,7 @@
     getAccessToken:()=>session?.access_token||null,
     getSubscription:()=>subscription,
     refreshSubscription:refresh,
-    isPaid:()=>Boolean(subscription&&['active','trialing'].includes(subscription.status))
+    isPaid:()=>Boolean(subscription?.isOwner===true||subscription&&['active','trialing'].includes(subscription.status))
   });
   render();
 })();
