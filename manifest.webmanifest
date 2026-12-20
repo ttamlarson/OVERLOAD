@@ -11,7 +11,7 @@
   "theme_color": "#050505",
   "icons": [
     {
-      "src": "./exrtn-mark.svg?v=5.18.0",
+      "src": "./exrtn-mark.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
