@@ -438,6 +438,20 @@ input,select,textarea{max-width:100%;font-size:16px}
  #personalRecords .pr-sinclair{padding:12px}
 }
 </style>
+
+/* EXRTN Challenges */
+.challenge-progress{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:12px 0}
+.challenge-progress span{display:block;height:100%;background:var(--accent);transition:width .2s}
+.challenge-task{display:flex;align-items:flex-start;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.challenge-task:last-child{border-bottom:0}
+.challenge-task input{width:21px;height:21px;flex:0 0 21px;margin:2px 0 0;accent-color:var(--accent)}
+.challenge-task strong{display:block}
+.challenge-task .small{display:block;margin-top:2px}
+.challenge-stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+.challenge-stat .metric{font-size:24px}
+.challenge-rule{padding:9px 0;border-bottom:1px solid var(--line)}
+.challenge-rule:last-child{border-bottom:0}
+
 </style>
 </head>
 <body>
@@ -454,6 +468,7 @@ input,select,textarea{max-width:100%;font-size:16px}
  <button data-tab="progress" data-icon="chart">Progress</button>
  <button data-tab="recovery" data-icon="recovery">Recovery</button>
  <button data-tab="coach" data-icon="activity">Coach</button>
+ <button data-tab="challenges" data-icon="trophy">Challenges</button>
 </nav>
 
 <section class="view active" id="home">
@@ -472,6 +487,17 @@ input,select,textarea{max-width:100%;font-size:16px}
  <div class="notice">Your records stay local by default. Enable encrypted cloud sync in Settings to protect your training history across devices, and keep a separate JSON backup.</div>
 </section>
 
+
+<section class="view" id="challenges">
+ <div class="eyebrow">DISCIPLINE · CONSISTENCY · PERFORMANCE</div><h2>Challenges</h2>
+ <div class="hero">
+  <div class="dashboard-kicker">EXRTN CHALLENGES / FLAGSHIP</div>
+  <h2 style="font-size:clamp(30px,5vw,46px)">EARN YOUR<br>STANDARD.</h2>
+  <p>Structured challenges built around consistency, measurable progress and personal accountability.</p>
+ </div>
+ <div id="challengeWorkspace" aria-live="polite"><div class="empty">Loading challenges…</div></div>
+ <div class="notice">Challenge tracking is a personal accountability tool, not medical advice. Adapt activity to your health and ability. Stop and seek appropriate advice if you become unwell or injured.</div>
+</section>
 
 <section class="view" id="coach">
  <div class="eyebrow">ADAPTIVE PERFORMANCE INTELLIGENCE</div><h2>Coach</h2>
@@ -780,7 +806,7 @@ const KEY='apexProtocolData_v1'; // Legacy CORV data key intentionally retained 
 const $=id=>document.getElementById(id);
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const id=()=>Math.random().toString(36).slice(2,10);
-const defaults=()=>({settings:{calories:2800,protein:130,fatPercent:27},workouts:[],foods:[],measurements:[],recoveries:[],routines:[],programmeTemplates:null,cardio:[],current:{type:'Upper A',date:today(),duration:'',notes:'',exercises:[]}});
+const defaults=()=>({settings:{calories:2800,protein:130,fatPercent:27},workouts:[],foods:[],measurements:[],recoveries:[],routines:[],programmeTemplates:null,cardio:[],challenges:{active:null,history:[]},current:{type:'Upper A',date:today(),duration:'',notes:'',exercises:[]}});
 let state;
 let storageLoadError=false;
 let storageWriteWarningShown=false;
@@ -796,6 +822,8 @@ try{
  state={...defaults(),...stored};
  const d=defaults();
  state.settings={...d.settings,...state.settings};
+  state.challenges={active:null,history:[],...(state.challenges&&typeof state.challenges==='object'?state.challenges:{})};
+  if(!Array.isArray(state.challenges.history))state.challenges.history=[];
  for(const k of ['workouts','foods','measurements','recoveries','routines','cardio'])if(!Array.isArray(state[k]))state[k]=[];
  // Migrate body weights already attached to older recovery check-ins into the
  // shared measurement timeline without duplicating existing linked entries.
@@ -1655,11 +1683,82 @@ function activateView(tab){
  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));
  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===tab));
  if(tab==='coach')renderCoach();
+ if(tab==='challenges')renderChallenges();
   if(tab==='recovery')renderRecovery();
  if(tab==='progress'){drawChart([...state.measurements].sort((a,b)=>a.date.localeCompare(b.date)));renderAnalytics()}
 }
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>activateView(b.dataset.tab));
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>activateView(b.dataset.go));
+
+const CHALLENGE_TASKS=[
+ {key:'workouts',title:'Complete two 45-minute workouts',detail:'Two separate sessions, each at least 45 minutes.'},
+ {key:'outdoors',title:'Complete one workout outdoors',detail:'At least one of today’s workouts is outside.'},
+ {key:'diet',title:'Follow your chosen diet',detail:'No cheat meals and no alcohol.'},
+ {key:'water',title:'Drink 3.8 litres of water',detail:'The traditional 75 HARD daily water target. Consider medical advice and individual needs before attempting this target.'},
+ {key:'reading',title:'Read 10 pages',detail:'Read at least 10 pages of a non-fiction or personal-development book.'},
+ {key:'photo',title:'Take a progress photo',detail:'Capture today’s progress photo privately on your device.'}
+];
+function challengeDayNumber(start,date){return Math.floor((Date.parse(date+'T12:00:00Z')-Date.parse(start+'T12:00:00Z'))/86400000)+1}
+function challengeDateOffset(date,days){const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10)}
+function challengeTasksDone(log){return CHALLENGE_TASKS.every(task=>!!log?.[task.key])}
+function renderChallenges(){
+ const host=$('challengeWorkspace');if(!host)return;
+ const active=state.challenges?.active;
+ if(!active){
+  host.innerHTML=`<div class="card"><div class="between"><div><div class="eyebrow">FLAGSHIP CHALLENGE</div><h3 style="font-size:23px;margin:5px 0">75 HARD</h3><span class="pill">75 DAYS · DAILY ACCOUNTABILITY</span></div><div class="metric">75</div></div>
+   <p>Take on 75 consecutive days of the official challenge requirements. Your daily checklist and progress are saved with your EXRTN data on this device.</p>
+   <div class="challenge-rule"><strong>Two workouts</strong><div class="small">45 minutes each; one must be outdoors.</div></div>
+   <div class="challenge-rule"><strong>Follow a diet</strong><div class="small">No cheat meals and no alcohol.</div></div>
+   <div class="challenge-rule"><strong>Water</strong><div class="small">3.8 litres daily under the traditional programme rules.</div></div>
+   <div class="challenge-rule"><strong>Read</strong><div class="small">10 pages of non-fiction or personal-development reading.</div></div>
+   <div class="challenge-rule"><strong>Progress photo</strong><div class="small">One photo every day.</div></div>
+   <div class="notice">The traditional programme requires restarting from Day 1 if any task is missed. This is a demanding challenge, not a requirement to train through illness or injury. The water target may be unsuitable for some people.</div>
+   <button class="btn" id="start75Hard" type="button">Start 75 HARD</button></div>
+   <div class="card"><div class="eyebrow">COMING NEXT</div><h3>Custom EXRTN challenges</h3><p>Build challenges with your own duration, daily habits, weekly targets and performance goals.</p></div>`;
+  $('start75Hard').onclick=()=>{
+   if(!confirm('Start 75 HARD today? Your 75-day challenge clock begins now.'))return;
+   state.challenges.active={id:id(),type:'75-hard',startDate:today(),logs:{},status:'active'};
+   save();renderChallenges();toast('75 HARD started — Day 1');
+  };
+  return;
+ }
+ const start=active.startDate,day=challengeDayNumber(start,today());
+ if(active.status==='active'&&day>1){
+  for(let i=1;i<day;i++){
+   const date=challengeDateOffset(start,i-1);
+   if(!challengeTasksDone(active.logs?.[date])){active.status='failed';active.failedDate=date;save();break}
+  }
+ }
+ if(active.status==='failed'){
+  host.innerHTML=`<div class="card"><div class="eyebrow">CHALLENGE NOT COMPLETED</div><h3>75 HARD · Restart required</h3><p>A required day was not fully completed (${esc(active.failedDate||'previous day')}). The traditional rules require restarting at Day 1.</p><button class="btn" id="restart75Hard" type="button">Restart from Day 1</button></div>`;
+  $('restart75Hard').onclick=()=>{if(!confirm('Archive this attempt and restart 75 HARD today?'))return;state.challenges.history.push({...active,archivedAt:today()});state.challenges.active={id:id(),type:'75-hard',startDate:today(),logs:{},status:'active'};save();renderChallenges();toast('New attempt started — Day 1')};
+  return;
+ }
+ const currentDate=today(),currentLog=active.logs?.[currentDate]||{};
+ const done=Object.values(active.logs||{}).filter(challengeTasksDone).length;
+ const percent=Math.min(100,Math.round(done/75*100));
+ const checked=CHALLENGE_TASKS.filter(task=>currentLog[task.key]).length;
+ host.innerHTML=`<div class="card">
+  <div class="between"><div><div class="eyebrow">ACTIVE CHALLENGE</div><h3 style="font-size:23px;margin:5px 0">75 HARD</h3><span class="pill">STARTED ${esc(start)}</span></div><div style="text-align:right"><div class="metric">${Math.min(day,75)}<span class="small"> / 75</span></div><div class="small">CURRENT DAY</div></div></div>
+  <div class="challenge-progress"><span style="width:${percent}%"></span></div><div class="between"><span class="small">${done} completed days</span><strong>${percent}%</strong></div>
+  <div class="grid two" style="margin-top:14px"><div class="challenge-stat"><div class="small">TODAY’S TASKS</div><div class="metric">${checked}/6</div></div><div class="challenge-stat"><div class="small">DAYS REMAINING</div><div class="metric">${Math.max(0,75-day+1)}</div></div></div>
+ </div>
+ <div class="card"><div class="between"><div><div class="eyebrow">DAILY CHECKLIST</div><h3 style="margin:5px 0">Day ${Math.min(day,75)} · ${esc(currentDate)}</h3></div><span class="pill">${checked===6?'DAY COMPLETE':'IN PROGRESS'}</span></div>
+ ${CHALLENGE_TASKS.map(task=>`<label class="challenge-task"><input type="checkbox" data-challenge-task="${task.key}" ${currentLog[task.key]?'checked':''} ${day>75?'disabled':''}><span><strong>${task.title}</strong><span class="small">${task.detail}</span></span></label>`).join('')}
+ <p class="small">Only tick a task once it is genuinely completed. Daily entries are saved locally with your EXRTN records.</p>
+ </div>
+ <div class="card"><div class="eyebrow">CHALLENGE CONTROLS</div><p class="small">If you choose to stop this attempt, you can archive it. Starting again creates a fresh Day 1 record.</p><button class="btn secondary" id="end75Hard" type="button">End challenge attempt</button></div>`;
+ host.querySelectorAll('[data-challenge-task]').forEach(input=>input.addEventListener('change',()=>{
+  const key=input.dataset.challengeTask;
+  if(!active.logs[currentDate])active.logs[currentDate]={};
+  active.logs[currentDate][key]=input.checked;
+  if(challengeTasksDone(active.logs[currentDate]))toast('Day '+Math.min(day,75)+' complete');
+  save();renderChallenges();
+ }));
+ $('end75Hard').onclick=()=>{if(!confirm('End and archive this 75 HARD attempt?'))return;state.challenges.history.push({...active,archivedAt:today(),status:'ended'});state.challenges.active=null;save();renderChallenges()};
+ if(day>75&&done>=75){active.status='completed';state.challenges.history.push({...active,completedAt:today()});state.challenges.active=null;save();renderChallenges();toast('75 HARD completed — outstanding work') }
+}
+
 function openWorkout(type) {
   if(!$('wtype').querySelector(`option[value="${CSS.escape(type)}"]`)){const opt=document.createElement('option');opt.value=type;opt.textContent=type;$('wtype').appendChild(opt)}
   $('wtype').value = type;
