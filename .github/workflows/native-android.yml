@@ -1,0 +1,26 @@
+name: EXRTN Android build
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['index.html','www/**','package.json','capacitor.config.ts','scripts/**','.github/workflows/native-android.yml']
+  push:
+    branches: [feature/exrtn-native-apps]
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm install
+      - run: npm run build:native
+      - run: npx cap add android
+      - run: npx cap sync android
+      - name: Build Android App Bundle
+        run: cd android && chmod +x gradlew && ./gradlew bundleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exrtn-android-unsigned-aab
+          path: android/app/build/outputs/bundle/release/*.aab
