@@ -1,8 +1,8 @@
 {
   "app": "EXERTION",
-  "version": "5.19.0",
+  "version": "5.20.0",
   "releaseDate": "2026-12-20",
-  "notes": "Adds the trophy icon to the EXRTN Challenges navigation tab.",
+  "notes": "Adds verified lifetime owner access and member display-name account experience.",
   "releaseNotes": [
     "Added an EXRTN Challenges tab and flagship 75 HARD daily tracker",
     "Replaced the EXRTN mark with the approved red and white interlocking symbol",
@@ -10,6 +10,8 @@
     "Preserved existing workout, nutrition, recovery and progress records",
     "Bumped service-worker and app version metadata to 5.18.0",
     "Added a matching trophy line icon to the Challenges navigation tab",
-    "Bumped service-worker and app version metadata to 5.19.0"
+    "Bumped service-worker and app version metadata to 5.19.0",
+    "Added secure server-verified lifetime owner entitlement and owner billing bypass",
+    "Displays lifetime owner access in the account panel and hides paid subscription actions"
   ]
 }
