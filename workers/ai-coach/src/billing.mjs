@@ -155,7 +155,7 @@ export async function handleBillingRequest(request,env){
     }catch(error){
       const diagnostic={stage:checkoutStage,name:String(error?.name||"Error").slice(0,40),status:Number.isFinite(Number(error?.status))?Number(error.status):null,type:String(error?.type||"").slice(0,60),code:String(error?.code||"").slice(0,60),param:String(error?.param||"").slice(0,60)};
       console.error("[EXRTN_CHECKOUT_FAILURE]",JSON.stringify(diagnostic));
-      return json({error:"Could not start checkout",code:"EXRTN_CHECKOUT_FAILED",stage:checkoutStage},502,cors);
+      return json({error:"Could not start checkout",code:"EXRTN_CHECKOUT_FAILED",stage:checkoutStage,stripeCode:diagnostic.code||null,stripeParam:diagnostic.param||null,stripeStatus:diagnostic.status||null},502,cors);
     }
   }
   return json({error:"Not found"},404,cors);
