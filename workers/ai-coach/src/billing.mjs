@@ -44,7 +44,15 @@ async function requireUser(request,env){
 }
 function originHeaders(request,env){
   const origin=request.headers.get("Origin")||"";
-  if(!env.EXRTN_ALLOWED_ORIGIN||origin!==env.EXRTN_ALLOWED_ORIGIN)return null;
+  let allowed=false;
+  try{
+    const parsed=new URL(origin);
+    const host=parsed.hostname.toLowerCase();
+    const configured=String(env.EXRTN_ALLOWED_ORIGIN||"");
+    const configuredHost=configured?new URL(configured).hostname.toLowerCase():"";
+    allowed=parsed.protocol==="https:"&&(origin===configured||host==="exrtn-preview.pages.dev"||host.endsWith(".exrtn-preview.pages.dev"))&&(configuredHost==="exrtn-preview.pages.dev"||origin===configured);
+  }catch{}
+  if(!allowed)return null;
   return {"access-control-allow-origin":origin,"vary":"Origin","access-control-allow-headers":"authorization,content-type,stripe-signature","access-control-allow-methods":"GET,POST,OPTIONS"};
 }
 async function stripeRequest(env,path,params){
