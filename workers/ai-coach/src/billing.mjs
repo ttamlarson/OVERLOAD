@@ -127,17 +127,27 @@ export async function handleBillingRequest(request,env){
     if(!env.STRIPE_SECRET_KEY)return json({error:"Payments are not configured yet"},503,cors);
     const active=await env.SYNC_DB.prepare("SELECT stripe_subscription_id FROM exrtn_subscriptions WHERE user_id=? AND status IN ('active','trialing') LIMIT 1").bind(user.id).first();
     if(active)return json({error:"An active subscription already exists. Use Manage billing to change or cancel it."},409,cors);
+    let checkoutStage="customer_lookup";
     try{
       let customer=await env.SYNC_DB.prepare("SELECT stripe_customer_id FROM exrtn_billing_customers WHERE user_id=?").bind(user.id).first();
       let customerId=customer?.stripe_customer_id;
       if(!customerId){
+        checkoutStage="stripe_customer_create";
         const created=await stripeRequest(env,"customers",{...(user.email?{email:user.email}:{}),"metadata[user_id]":user.id});
         customerId=created.id;
+        if(!customerId)throw new Error("Stripe customer response did not include an ID");
+        checkoutStage="customer_save";
         await env.SYNC_DB.prepare("INSERT INTO exrtn_billing_customers(user_id,stripe_customer_id,created_at,updated_at) VALUES(?,?,?,?)").bind(user.id,customerId,new Date().toISOString(),new Date().toISOString()).run();
       }
+      checkoutStage="stripe_checkout_create";
       const session=await stripeRequest(env,"checkout/sessions",{mode:"subscription",customer:customerId,"line_items[0][price]":priceId,"line_items[0][quantity]":"1",success_url:env.EXRTN_SUCCESS_URL,cancel_url:env.EXRTN_CANCEL_URL,"client_reference_id":user.id,"metadata[user_id]":user.id,"subscription_data[metadata][user_id]":user.id});
+      if(!session.url)throw new Error("Stripe Checkout response did not include a URL");
       return json({url:session.url},200,cors);
-    }catch{return json({error:"Could not start checkout"},502,cors)}
+    }catch(error){
+      const diagnostic={stage:checkoutStage,name:String(error?.name||"Error").slice(0,40),status:Number.isFinite(Number(error?.status))?Number(error.status):null,type:String(error?.type||"").slice(0,60),code:String(error?.code||"").slice(0,60)};
+      console.error("[EXRTN_CHECKOUT_FAILURE]",JSON.stringify(diagnostic));
+      return json({error:"Could not start checkout",code:"EXRTN_CHECKOUT_FAILED",stage:checkoutStage},502,cors);
+    }
   }
   return json({error:"Not found"},404,cors);
 }
