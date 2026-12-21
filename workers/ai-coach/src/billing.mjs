@@ -149,7 +149,11 @@ export async function handleBillingRequest(request,env){
         await env.SYNC_DB.prepare("INSERT INTO exrtn_billing_customers(user_id,stripe_customer_id,created_at,updated_at) VALUES(?,?,?,?)").bind(user.id,customerId,new Date().toISOString(),new Date().toISOString()).run();
       }
       checkoutStage="stripe_checkout_create";
-      const session=await stripeRequest(env,"checkout/sessions",{mode:"subscription",customer:customerId,"line_items[0][price]":priceId,"line_items[0][quantity]":"1",success_url:env.EXRTN_SUCCESS_URL,cancel_url:env.EXRTN_CANCEL_URL,"client_reference_id":user.id,"metadata[user_id]":user.id,"subscription_data[metadata][user_id]":user.id});
+      const returnOrigin=request.headers.get("Origin");
+      const returnUrl=new URL(returnOrigin);
+      const successUrl=returnUrl.origin+returnUrl.pathname+"?checkout=success&session_id={CHECKOUT_SESSION_ID}";
+      const cancelUrl=returnUrl.origin+returnUrl.pathname+"?checkout=cancelled";
+      const session=await stripeRequest(env,"checkout/sessions",{mode:"subscription",customer:customerId,"line_items[0][price]":priceId,"line_items[0][quantity]":"1",success_url:successUrl,cancel_url:cancelUrl,"client_reference_id":user.id,"metadata[user_id]":user.id,"subscription_data[metadata][user_id]":user.id});
       if(!session.url)throw new Error("Stripe Checkout response did not include a URL");
       return json({url:session.url},200,cors);
     }catch(error){
