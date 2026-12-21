@@ -116,6 +116,18 @@ export async function handleBillingRequest(request,env){
   }
   if(!env.SYNC_DB)return json({error:"Billing storage unavailable"},503,cors);
   if(path==="/v1/billing/status"&&request.method==="GET"){
+    // Reconcile against Stripe on every manual status refresh. Webhooks remain
+    // the primary update path, but this repairs missed/delayed webhook delivery.
+    try{
+      const customer=await env.SYNC_DB.prepare("SELECT stripe_customer_id FROM exrtn_billing_customers WHERE user_id=?").bind(user.id).first();
+      if(customer?.stripe_customer_id&&env.STRIPE_SECRET_KEY){
+        const stripeResponse=await fetch("https://api.stripe.com/v1/subscriptions?customer="+encodeURIComponent(customer.stripe_customer_id)+"&status=all&limit=10",{headers:{authorization:"Bearer "+env.STRIPE_SECRET_KEY,accept:"application/json"}});
+        if(stripeResponse.ok){
+          const stripeData=await stripeResponse.json();
+          for(const sub of stripeData.data||[])await upsertSubscription(env.SYNC_DB,sub,user.id);
+        }
+      }
+    }catch(error){console.error("[EXRTN_BILLING_RECONCILE_FAILED]",String(error?.message||error).slice(0,180));}
     const rows=await env.SYNC_DB.prepare("SELECT status,price_id,current_period_end,cancel_at_period_end FROM exrtn_subscriptions WHERE user_id=? ORDER BY updated_at DESC").bind(user.id).all();
     const active=(rows.results||[]).find(x=>["active","trialing"].includes(x.status));
     return json({plan:active?"subscription":"free",subscription:active||null},200,cors);
