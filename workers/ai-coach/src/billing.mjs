@@ -130,8 +130,9 @@ export async function handleBillingRequest(request,env){
   }
   if(path==="/v1/billing/checkout"&&request.method==="POST"){
     let body;try{body=await request.json()}catch{return json({error:"Invalid request"},400,cors)}
-    const priceId=body?.plan==="monthly"?env.STRIPE_PRICE_MONTHLY:body?.plan==="annual"?env.STRIPE_PRICE_ANNUAL:null;
-    if(!priceId)return json({error:"Choose a valid subscription plan"},400,cors);
+    const selectedPlan=typeof body?.plan==="string"?body.plan.trim().toLowerCase():"";
+    const priceId=selectedPlan==="monthly"?env.STRIPE_PRICE_MONTHLY:selectedPlan==="annual"?env.STRIPE_PRICE_ANNUAL:null;
+    if(!priceId)return json({error:"Choose a valid subscription plan",stage:"plan_validation",receivedPlan:selectedPlan||null},400,cors);
     if(!env.STRIPE_SECRET_KEY)return json({error:"Payments are not configured yet"},503,cors);
     const active=await env.SYNC_DB.prepare("SELECT stripe_subscription_id FROM exrtn_subscriptions WHERE user_id=? AND status IN ('active','trialing') LIMIT 1").bind(user.id).first();
     if(active)return json({error:"An active subscription already exists. Use Manage billing to change or cancel it."},409,cors);
