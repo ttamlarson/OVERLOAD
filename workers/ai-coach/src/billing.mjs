@@ -132,6 +132,25 @@ export async function handleBillingRequest(request,env){
     const active=(rows.results||[]).find(x=>["active","trialing"].includes(x.status));
     return json({plan:active?"subscription":"free",subscription:active||null},200,cors);
   }
+  if(path==="/v1/billing/cancel"&&request.method==="POST"){
+    const customer=await env.SYNC_DB.prepare("SELECT stripe_customer_id FROM exrtn_billing_customers WHERE user_id=?").bind(user.id).first();
+    if(!customer?.stripe_customer_id)return json({error:"No billing customer is linked to this account"},404,cors);
+    if(!env.STRIPE_SECRET_KEY)return json({error:"Payments are not configured yet"},503,cors);
+    try{
+      const listed=await fetch("https://api.stripe.com/v1/subscriptions?customer="+encodeURIComponent(customer.stripe_customer_id)+"&status=all&limit=100",{headers:{authorization:"Bearer "+env.STRIPE_SECRET_KEY,accept:"application/json"}});
+      if(!listed.ok)throw new Error("Could not retrieve subscriptions");
+      const data=await listed.json();
+      const cancellable=(data.data||[]).filter(sub=>["active","trialing"].includes(sub.status)&&!sub.cancel_at_period_end);
+      for(const sub of cancellable){
+        const updated=await stripeRequest(env,"subscriptions/"+encodeURIComponent(sub.id),{cancel_at_period_end:"true"});
+        await upsertSubscription(env.SYNC_DB,updated,user.id);
+      }
+      return json({cancelled:cancellable.length>0,cancelledCount:cancellable.length,alreadyScheduled:cancellable.length===0},200,cors);
+    }catch(error){
+      console.error("[EXRTN_BILLING_CANCEL_FAILED]",String(error?.message||error).slice(0,180));
+      return json({error:"Could not schedule subscription cancellation. Please use Manage billing or try again."},502,cors);
+    }
+  }
   if(path==="/v1/billing/portal"&&request.method==="POST"){
     const customer=await env.SYNC_DB.prepare("SELECT stripe_customer_id FROM exrtn_billing_customers WHERE user_id=?").bind(user.id).first();
     if(!customer?.stripe_customer_id)return json({error:"No billing customer is linked to this account"},404,cors);
