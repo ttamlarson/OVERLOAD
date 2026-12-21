@@ -153,9 +153,9 @@ export async function handleBillingRequest(request,env){
       if(!session.url)throw new Error("Stripe Checkout response did not include a URL");
       return json({url:session.url},200,cors);
     }catch(error){
-      const diagnostic={stage:checkoutStage,name:String(error?.name||"Error").slice(0,40),status:Number.isFinite(Number(error?.status))?Number(error.status):null,type:String(error?.type||"").slice(0,60),code:String(error?.code||"").slice(0,60),param:String(error?.param||"").slice(0,60)};
+      const diagnostic={stage:checkoutStage,name:String(error?.name||"Error").slice(0,40),status:Number.isFinite(Number(error?.status))?Number(error.status):null,type:String(error?.type||"").slice(0,60),code:String(error?.code||"").slice(0,60),param:String(error?.param||"").slice(0,60),message:String(error?.message||"").replace(/[\\r\\n]+/g," ").slice(0,220)};
       console.error("[EXRTN_CHECKOUT_FAILURE]",JSON.stringify(diagnostic));
-      return json({error:"Could not start checkout",code:"EXRTN_CHECKOUT_FAILED",stage:checkoutStage,stripeCode:diagnostic.code||null,stripeParam:diagnostic.param||null,stripeStatus:diagnostic.status||null},502,cors);
+      return json({error:"Could not start checkout",code:"EXRTN_CHECKOUT_FAILED",stage:checkoutStage,stripeCode:diagnostic.code||null,stripeParam:diagnostic.param||null,stripeStatus:diagnostic.status||null,stripeMessage:diagnostic.message||null},502,cors);
     }
   }
   return json({error:"Not found"},404,cors);
