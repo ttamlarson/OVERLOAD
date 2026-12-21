@@ -34,7 +34,7 @@
     if(!session?.access_token)throw new Error('Please sign in first.');
     const response=await fetch(api+path,{method:body?'POST':'GET',headers:{authorization:'Bearer '+session.access_token,'content-type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});
     const data=await response.json().catch(()=>({}));
-    if(!response.ok){const detail=data.stage?' ['+String(data.stage).replace(/[^a-z0-9_ -]/gi,'').slice(0,48)+']':'';const received=typeof data.receivedPlan==='string'?' received plan: '+data.receivedPlan:' received plan: <missing>';const stripe=data.stripeCode?' Stripe code: '+String(data.stripeCode).slice(0,60):'';const param=data.stripeParam?' field: '+String(data.stripeParam).slice(0,60):'';const status=data.stripeStatus?' HTTP '+String(data.stripeStatus):'';throw new Error((data.error||'Account service unavailable.')+detail+(data.stage==='plan_validation'?received:stripe+param+status));}
+    if(!response.ok){const detail=data.stage?' ['+String(data.stage).replace(/[^a-z0-9_ -]/gi,'').slice(0,48)+']':'';const received=typeof data.receivedPlan==='string'?' received plan: '+data.receivedPlan:' received plan: <missing>';const stripe=data.stripeCode?' Stripe code: '+String(data.stripeCode).slice(0,60):'';const param=data.stripeParam?' field: '+String(data.stripeParam).slice(0,60):'';const status=data.stripeStatus?' HTTP '+String(data.stripeStatus):'';const message=data.stripeMessage?' Details: '+String(data.stripeMessage).slice(0,220):'';throw new Error((data.error||'Account service unavailable.')+detail+(data.stage==='plan_validation'?received:stripe+param+status+message));}
     return data;
   }
   function render(){
