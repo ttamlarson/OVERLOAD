@@ -86,7 +86,7 @@
   }));
   overlay.querySelectorAll('[data-checkout]').forEach(button=>button.addEventListener('click',async()=>{
     button.disabled=true;message('Opening secure Stripe checkout…');
-    try{const result=await apiCall('/v1/billing/checkout',{plan:button.dataset.checkout});if(!result.url||!result.url.startsWith('https://checkout.stripe.com/'))throw new Error('Checkout link could not be verified.');location.assign(result.url);}
+    try{const selectedPlan=String(button.getAttribute('data-checkout')||'').trim().toLowerCase();if(!['monthly','annual'].includes(selectedPlan))throw new Error('The selected plan could not be identified. Please refresh and try again.');const result=await apiCall('/v1/billing/checkout',{plan:selectedPlan});if(!result.url||!result.url.startsWith('https://checkout.stripe.com/'))throw new Error('Checkout link could not be verified.');location.assign(result.url);}
     catch(e){message(e.message);button.disabled=false}
   }));
   window.EXRTN_ACCOUNT=Object.freeze({
