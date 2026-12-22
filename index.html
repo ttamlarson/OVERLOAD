@@ -485,7 +485,6 @@ input,select,textarea{max-width:100%;font-size:16px}
    <button class="btn secondary" data-go="settings">Settings</button>
   </div>
  </div>
- <div class="notice">Your records stay local by default. Enable encrypted cloud sync in Settings to protect your training history across devices, and keep a separate JSON backup.</div>
 </section>
 
 
@@ -574,14 +573,7 @@ input,select,textarea{max-width:100%;font-size:16px}
  </details>
 
 
- <details class="dash-section" id="aiPermissionsSection">
-  <summary>AI & camera permissions <span class="small">PRIVACY CONTROLS</span></summary>
-  <div class="section-content">
-   <p class="small">Enable optional AI and camera features on this device. Your choice is saved so you do not need to consent again for each action. AI sends only the question, selected programme preferences or compact training summary described below. Barcode scanning uses your camera locally; the barcode may be sent to Open Food Facts for product lookup. You can turn this off here at any time.</p>
-   <label class="row" style="align-items:flex-start;gap:10px;margin:12px 0"><input id="featureConsent" type="checkbox"><span class="small">Enable AI and camera features on this device.</span></label>
-   <div class="small" id="featureConsentStatus" role="status">AI and camera features are disabled until enabled.</div>
-  </div>
- </details>
+
 
  <p class="small">AI suggestions are informational, may be inaccurate and are not medical advice. They never change your programme or records.</p>
  <div class="notice">Your on-device coaching brief uses your logged records. The optional AI review is a separate cloud request and only runs after you give consent. Coaching is informational, not medical advice.</div>
@@ -752,6 +744,16 @@ input,select,textarea{max-width:100%;font-size:16px}
   <div class="field"><label>Fat target (% of calories)</label><input id="fatpercent" type="number" min="10" max="50" step="1" value="27"></div>
  </div><button class="btn" id="savesettings" style="margin-top:12px">Save targets</button></div>
  <div class="card appearance-card"><div class="between appearance-heading"><div><h3>Appearance</h3><p>Eight tuned colour systems. Choose a look; your preference stays on this device.</p></div><span class="pill">8 THEMES</span></div><label class="theme-picker-label" for="themeSelect">Performance theme</label><select id="themeSelect" class="theme-native-select" aria-label="Performance theme"><option value="apex">BLACKOUT — Obsidian</option><option value="midnight">Midnight Blue</option><option value="forest">Forest Green</option><option value="ember">Ember</option><option value="light">Light</option><option value="crimson">Crimson Edge</option><option value="arctic">Arctic Steel</option><option value="tactical">Tactical Olive</option></select><div class="theme-grid" role="group" aria-label="Choose a performance theme"><button type="button" class="theme-option" data-theme-choice="apex" aria-pressed="true"><span class="theme-preview preview-apex"><i></i><i></i><i></i></span><strong>BLACKOUT</strong><small>Obsidian · Signal red</small></button><button type="button" class="theme-option" data-theme-choice="midnight" aria-pressed="false"><span class="theme-preview preview-midnight"><i></i><i></i><i></i></span><strong>MIDNIGHT</strong><small>Deep navy · Electric blue</small></button><button type="button" class="theme-option" data-theme-choice="forest" aria-pressed="false"><span class="theme-preview preview-forest"><i></i><i></i><i></i></span><strong>FOREST</strong><small>Evergreen · Mineral green</small></button><button type="button" class="theme-option" data-theme-choice="ember" aria-pressed="false"><span class="theme-preview preview-ember"><i></i><i></i><i></i></span><strong>EMBER</strong><small>Charcoal · Burnt copper</small></button><button type="button" class="theme-option" data-theme-choice="light" aria-pressed="false"><span class="theme-preview preview-light"><i></i><i></i><i></i></span><strong>LIGHT</strong><small>Porcelain · Signal red</small></button><button type="button" class="theme-option" data-theme-choice="crimson" aria-pressed="false"><span class="theme-preview preview-crimson"><i></i><i></i><i></i></span><strong>CRIMSON EDGE</strong><small>Blackout · Crimson</small></button><button type="button" class="theme-option" data-theme-choice="arctic" aria-pressed="false"><span class="theme-preview preview-arctic"><i></i><i></i><i></i></span><strong>ARCTIC STEEL</strong><small>Graphite · Ice blue</small></button><button type="button" class="theme-option" data-theme-choice="tactical" aria-pressed="false"><span class="theme-preview preview-tactical"><i></i><i></i><i></i></span><strong>TACTICAL</strong><small>Field green · Olive</small></button></div><div class="theme-current"><span class="theme-current-dot"></span><span id="themeDescription" aria-live="polite">BLACKOUT · obsidian black, gunmetal and steel. EXERTION signature colourway.</span></div></div>
+ <div class="card"><h3>Privacy & permissions</h3><p class="small">Manage optional AI and camera features for this device.</p>
+ <details class="dash-section" id="aiPermissionsSection" open>
+  <summary>AI & camera permissions <span class="small">PRIVACY CONTROLS</span></summary>
+  <div class="section-content">
+   <p class="small">Enable optional AI and camera features on this device. Your choice is saved so you do not need to consent again for each action. AI sends only the question, selected programme preferences or compact training summary described below. Barcode scanning uses your camera locally; the barcode may be sent to Open Food Facts for product lookup. You can turn this off here at any time. Your browser will still ask for camera access when scanning; browser permissions can also be revoked in iPhone Settings.</p>
+   <label class="row" style="align-items:flex-start;gap:10px;margin:12px 0"><input id="featureConsent" type="checkbox"><span class="small">Enable AI and camera features on this device.</span></label>
+   <div class="small" id="featureConsentStatus" role="status">AI and camera features are disabled until enabled.</div>
+  </div>
+ </details>
+ </div>
  <div class="card"><h3>Encrypted cloud sync</h3>
  <p>EXERTION encrypts your complete training and nutrition backup on this device before sending it to Cloudflare. Your recovery key is never stored in the cloud. Use the same key to pair your other devices.</p>
  <div class="field"><label for="syncRecoveryKeyInput">Private recovery key</label><input id="syncRecoveryKeyInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Generate a key or enter one from another device"></div>
@@ -997,7 +999,7 @@ async function handleBarcode(decoded){
 }
 async function startScanner(){
   if(!state.settings.featureConsent){
-    toast('Enable camera features in Coach > AI & camera permissions first');
+    toast('Enable AI and camera features in Settings > Privacy & permissions first');
     return;
   }
   const overlay=$('scannerOverlay');
@@ -1441,7 +1443,7 @@ function renderCoach(){
  const aiReady=!!(window.OverloadAI&&window.OverloadAI.endpoint());
  $('featureConsent').checked=!!state.settings.featureConsent;
  $('featureConsentStatus').textContent=state.settings.featureConsent?'AI and camera features enabled on this device. You can revoke access here.':'AI and camera features are disabled until enabled.';
- $('aiCoachStatus').textContent=aiReady?(state.settings.featureConsent?'AI coaching is ready. Your consent is saved on this device.':'Enable AI and camera features above to use AI coaching.'):'AI coaching is not connected yet. Your records remain on this device.';
+ $('aiCoachStatus').textContent=aiReady?(state.settings.featureConsent?'AI coaching is ready. Your consent is saved on this device.':'Enable AI and camera features in Settings > Privacy & permissions to use AI coaching.'):'AI coaching is not connected yet. Your records remain on this device.';
  $('aiGenerate').disabled=!aiReady||!state.settings.featureConsent;
  $('aiChatSend').disabled=!aiReady||!state.settings.featureConsent||$('aiChatQuestion').value.trim().length<3;
  $('aiProgramGenerate').disabled=!aiReady||!state.settings.featureConsent;
@@ -2274,7 +2276,7 @@ $('foodlib').onchange=()=>{
  toast('Food loaded — adjust if needed then tap Add food');
 };
 
-$('lookupBarcode').onclick=()=>{if(!state.settings.featureConsent){toast('Enable AI and camera features in Coach first');return}lookupBarcode($('fbarcode').value)};
+$('lookupBarcode').onclick=()=>{if(!state.settings.featureConsent){toast('Enable AI and camera features in Settings first');return}lookupBarcode($('fbarcode').value)};
 $('fbarcode').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); lookupBarcode($('fbarcode').value); }});
 $('scanBarcode').onclick=()=>startScanner();
 $('retryScanner').onclick=()=>startScanner();
