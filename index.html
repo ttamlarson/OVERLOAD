@@ -799,7 +799,7 @@ input,select,textarea{max-width:100%;font-size:16px}
 <script src="./coach-engine.js"></script>
 <script src="./personal-records.js?v=5.20.8"></script>
 <script src="./programme-templates.js?v=5.20.8"></script>
-<script src="./backup-validation.js?v=5.20.8"></script>
+<script src="./backup-validation.js?v=5.20.9"></script>
 <script src="./sync-client.js?v=5.20.8"></script>
 <script src="./ai-coach-client.js?v=5.20.8"></script>
 <script>
@@ -2247,7 +2247,8 @@ $('import').onchange=async e=>{
    const totals={};
    for(const key of collections){const merged=mergeBackupCollection(state[key],v[key]);next[key]=merged.items;totals[key]=merged.added}
    if((!state.current||!Array.isArray(state.current.exercises)||!state.current.exercises.length)&&v.current&&typeof v.current==='object')next.current={...defaults().current,...v.current};
-   if(v.programmeTemplates&&!state.programmeTemplates)next.programmeTemplates=v.programmeTemplates;
+   if(v.programmeTemplates){const merged=mergeBackupCollection(state.programmeTemplates,v.programmeTemplates);next.programmeTemplates=merged.items;totals.programmeTemplates=merged.added}
+   for(const key of ['deletedStandardWorkouts','deletedLegacyProgrammeIds'])if(Array.isArray(v[key]))next[key]=[...new Set([...(Array.isArray(state[key])?state[key]:[]),...v[key]])];
    if(state.settings.syncRecoveryKey)next.settings={...next.settings,syncRecoveryKey:state.settings.syncRecoveryKey,syncEnabled:state.settings.syncEnabled,syncRevision:state.settings.syncRevision,syncDirty:true};
    delete next.programmes;
    try{localStorage.setItem(KEY,JSON.stringify(next))}catch(error){throw new Error('Import could not be saved because browser storage is full or unavailable. Your existing records have not been replaced.')}
