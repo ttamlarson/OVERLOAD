@@ -3,7 +3,7 @@
  * service worker and only activated after the user taps Update.
  */
 (() => {
-  const APP_VERSION = "5.20.9";
+  const APP_VERSION = "5.20.10";
   let registration = null;
   let reloading = false;
   function ensureUI() {
