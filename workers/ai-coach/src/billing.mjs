@@ -32,7 +32,7 @@ export async function verifyUserToken(token,env){
     const verifyAlgorithm=header.alg==="ES256"?{name:"ECDSA",hash:"SHA-256"}:{name:"RSASSA-PKCS1-v1_5"};
     const key=await crypto.subtle.importKey("jwk",jwk,algorithm,false,["verify"]);
     const ok=await crypto.subtle.verify(verifyAlgorithm,key,b64url(parts[2]),enc.encode(parts[0]+"."+parts[1]));
-    return ok?{id:claims.sub,email:typeof claims.email==="string"?claims.email:null}:null;
+    return ok?{id:claims.sub,email:typeof claims.email==="string"?claims.email:null,isOwner:claims.app_metadata?.exrtn_owner===true&&claims.app_metadata?.exrtn_entitlement==="lifetime"}:null;
   }catch{return null}
 }
 async function requireUser(request,env){
@@ -102,6 +102,7 @@ export async function handleBillingRequest(request,env){
   const user=await requireUser(request,env);if(!user)return json({error:"Sign in required"},401,cors);
   if(!env.SYNC_DB)return json({error:"Billing storage unavailable"},503,cors);
   if(path==="/v1/billing/status"&&request.method==="GET"){
+    if(user.isOwner)return json({plan:"owner",isOwner:true,entitlement:"lifetime",subscription:null},200,cors);
     const rows=await env.SYNC_DB.prepare("SELECT status,price_id,current_period_end,cancel_at_period_end FROM exrtn_subscriptions WHERE user_id=? ORDER BY updated_at DESC").bind(user.id).all();
     const active=(rows.results||[]).find(x=>["active","trialing"].includes(x.status));
     return json({plan:active?"subscription":"free",subscription:active||null},200,cors);
