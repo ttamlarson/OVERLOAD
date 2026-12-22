@@ -1,8 +1,8 @@
 {
   "app": "EXERTION",
-  "version": "5.20.5",
+  "version": "5.20.6",
   "releaseDate": "2026-12-22",
-  "notes": "Force fresh iOS Home Screen icon and canonical PWA origin.",
+  "notes": "Canonical www redirect and regenerated EXRTN iOS/PWA icons.",
   "releaseNotes": [
     "Added an EXRTN Challenges tab and flagship 75 HARD daily tracker",
     "Replaced the EXRTN mark with the approved red and white interlocking symbol",
@@ -17,6 +17,7 @@
     "Adapted the EXRTN app icon into the red-and-white angular EX mark and refreshed the PWA icon cache.",
     "Fixed Content Security Policy to allow the production billing Worker, restoring owner entitlement verification on exrtn.com.",
     "Added dedicated 180px Apple touch icon and 192px/512px PWA PNG icons generated from the EXRTN brand mark; refreshed install metadata and service-worker cache.",
-    "Changed Apple touch icon to a new immutable PNG filename and pinned PWA start URL/scope to https://exrtn.com/ to prevent www-origin installation and stale iOS icon reuse."
+    "Changed Apple touch icon to a new immutable PNG filename and pinned PWA start URL/scope to https://exrtn.com/ to prevent www-origin installation and stale iOS icon reuse.",
+    "Canonicalized www.exrtn.com to exrtn.com and generated a fresh versioned Apple touch icon and PWA icon set."
   ]
 }
