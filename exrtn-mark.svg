@@ -1,8 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
-<title>EXERTION</title><desc>Red and white angular EX monogram on a black rounded square.</desc>
-<rect width="512" height="512" rx="88" fill="#050505"/>
-<path fill="#ed1024" d="M78 132 150 58h244l-37 72H160l-45 52h150l-52 72H78zM78 318h194l-45 72H78zM78 390h205l-45 72H78z"/>
-<path fill="#fff" d="M342 58h92L240 462h-92zM199 126h83l-36 49 58 75h-84l-60-75zM296 318h83l67 144h-83z"/>
-<path fill="#ed1024" d="M262 390h64l44 72H218z"/>
-<metadata>EXRTN PWA icon release 5.20.7</metadata>
+<title>EXRTN app icon</title>
+<desc>Adapted EXRTN version of the original OVERLOAD three-stripe mark, in red and white on black.</desc>
+<rect width="512" height="512" rx="96" fill="#050505"/>
+<g>
+<path d="M52 354 224 112h92L144 354Z" fill="#ed1024"/>
+<path d="M184 354 356 112h92L276 354Z" fill="#fff"/>
+<path d="M316 354 430 194h62L378 354Z" fill="#fff"/>
+</g>
 </svg>
