@@ -1,8 +1,8 @@
 {
   "app": "EXERTION",
-  "version": "5.20.2",
+  "version": "5.20.3",
   "releaseDate": "2026-12-22",
-  "notes": "Adapted EXRTN app icon from the OVERLOAD mark and refreshed PWA install metadata.",
+  "notes": "Fix production billing API access from EXRTN custom domain.",
   "releaseNotes": [
     "Added an EXRTN Challenges tab and flagship 75 HARD daily tracker",
     "Replaced the EXRTN mark with the approved red and white interlocking symbol",
@@ -14,6 +14,7 @@
     "Added secure server-verified lifetime owner entitlement and owner billing bypass",
     "Displays lifetime owner access in the account panel and hides paid subscription actions",
     "Fixed iOS Home Screen icon to use the EXRTN 180px PNG touch icon; aligned 192px and 512px PWA icons and refreshed install metadata.",
-    "Adapted the EXRTN app icon into the red-and-white angular EX mark and refreshed the PWA icon cache."
+    "Adapted the EXRTN app icon into the red-and-white angular EX mark and refreshed the PWA icon cache.",
+    "Fixed Content Security Policy to allow the production billing Worker, restoring owner entitlement verification on exrtn.com."
   ]
 }
