@@ -8,7 +8,7 @@
   const isRecord = value => !!value && typeof value === 'object' && !Array.isArray(value);
   function validateBackup(value) {
     if (!isRecord(value)) return { valid: false, error: 'The selected file is not a valid OVERLOAD backup.' };
-    const appName = String(value.app || '').trim().toUpperCase().replace(/\\s+/g, ' ');
+    const appName = String(value.app || '').trim().toUpperCase().replace(/\s+/g, ' ');
     if (appName && !['OVERLOAD', 'APEX', 'APEX PROTOCOL', 'CORV', 'CORV PROTOCOL'].includes(appName)) {
       return { valid: false, error: 'This file does not appear to be an OVERLOAD backup.' };
     }
