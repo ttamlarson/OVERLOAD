@@ -1,14 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
-<title>EXRTN</title><desc>Angular red E and white X interlocking performance symbol on black.</desc>
+<title>EXERTION</title><desc>Red and white angular EX monogram on a black rounded square.</desc>
 <rect width="512" height="512" rx="88" fill="#050505"/>
-<g fill="#ed1024">
-<path d="M58 112 146 42h300l-54 70H145l-45 58h147l-55 68H58z"/>
-<path d="M58 318h194l-54 70H58z"/>
-<path d="M58 388h260l-54 70H58z"/>
-<path d="M296 388h116l54 70H242z"/>
-</g>
-<path d="M206 112h82l-38 50 61 76h-84l-62-76z" fill="#fff"/>
-<path d="M330 42h124L300 318h-86z" fill="#fff"/>
-<path d="M214 318h84l-88 140H86z" fill="#fff"/>
-<path d="M300 318h84l72 140h-84z" fill="#fff"/>
+<path fill="#ed1024" d="M78 132 150 58h244l-37 72H160l-45 52h150l-52 72H78zM78 318h194l-45 72H78zM78 390h205l-45 72H78z"/>
+<path fill="#fff" d="M342 58h92L240 462h-92zM199 126h83l-36 49 58 75h-84l-60-75zM296 318h83l67 144h-83z"/>
+<path fill="#ed1024" d="M262 390h64l44 72H218z"/>
 </svg>
