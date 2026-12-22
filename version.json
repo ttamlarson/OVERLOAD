@@ -1,8 +1,8 @@
 {
   "app": "EXERTION",
-  "version": "5.20.1",
+  "version": "5.20.2",
   "releaseDate": "2026-12-22",
-  "notes": "Fixes EXRTN iPhone Home Screen icon and refreshes PWA icon assets.",
+  "notes": "Adapted EXRTN app icon from the OVERLOAD mark and refreshed PWA install metadata.",
   "releaseNotes": [
     "Added an EXRTN Challenges tab and flagship 75 HARD daily tracker",
     "Replaced the EXRTN mark with the approved red and white interlocking symbol",
@@ -13,6 +13,7 @@
     "Bumped service-worker and app version metadata to 5.19.0",
     "Added secure server-verified lifetime owner entitlement and owner billing bypass",
     "Displays lifetime owner access in the account panel and hides paid subscription actions",
-    "Fixed iOS Home Screen icon to use the EXRTN 180px PNG touch icon; aligned 192px and 512px PWA icons and refreshed install metadata."
+    "Fixed iOS Home Screen icon to use the EXRTN 180px PNG touch icon; aligned 192px and 512px PWA icons and refreshed install metadata.",
+    "Adapted the EXRTN app icon into the red-and-white angular EX mark and refreshed the PWA icon cache."
   ]
 }
