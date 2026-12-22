@@ -1,5 +1,5 @@
 {
-  "id": "./",
+  "id": "https://exrtn.com/",
   "name": "EXERTION Performance Systems",
   "short_name": "EXRTN",
   "description": "EXERTION — Train. Fuel. Recover. Perform.",
@@ -11,13 +11,13 @@
   "theme_color": "#050505",
   "icons": [
     {
-      "src": "/icon-192-5205.png",
+      "src": "https://exrtn.com/icon-192-5206.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon-512-5205.png",
+      "src": "https://exrtn.com/icon-512-5206.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
