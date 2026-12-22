@@ -2,15 +2,17 @@
 
 **Status:** Draft for Australian privacy/legal review. Do not publish until the operator's legal identity, contact details, actual production data flows, retention periods and applicable privacy obligations have been confirmed.
 
+**Public business identity:** Larson Industries (proposed business name; registration pending)  
+**Operator:** The sole trader operating as Larson Industries  
+**Product:** EXRTN  
+**ABN:** Not currently registered  
 **Effective date:** [insert date]  
-**Operator/legal entity:** [insert registered legal name]  
-**ABN/ACN (if applicable):** [insert]  
 **Privacy contact:** [insert monitored support/privacy email]  
 **Business address:** [insert required contact address]
 
 ## 1. Scope
 
-This notice describes the intended handling of information when a person visits or uses EXRTN, a strength-training and fitness PWA. It is not a substitute for a completed privacy impact assessment or legal review.
+This notice describes the intended handling of information when a person visits or uses EXRTN, a strength-training and fitness PWA. EXRTN is a product operated under the Larson Industries business identity by a sole trader. Larson Industries is not currently represented as a company or incorporated entity. This notice is not a substitute for a completed privacy impact assessment or legal review.
 
 ## 2. Information EXRTN may handle
 
@@ -58,7 +60,7 @@ EXRTN uses browser-local storage for core records and is designed to encrypt clo
 
 ## 8. Retention and deletion
 
-Local records remain on the user's device until the user deletes them or clears browser data. Cloud backup revisions, authentication records, billing records, logs and support records may have separate retention periods. Those periods and the deletion process must be documented and implemented before public launch.
+Local records remain on the user's device until the user deletes them or clears browser data. Cloud backup revisions, authentication records, billing records, logs and support records may have separate retention periods. Those periods and the deletion process must be documented and implemented before publication.
 
 Users must be given a working way to request account closure and deletion of personal information, subject to records that must be retained by law or to resolve payments/disputes. Account deletion is a release blocker until its workflow is implemented and tested.
 
@@ -78,4 +80,4 @@ The operator may update this notice as the service changes. Material changes sho
 
 ## Publication gate
 
-Do not publish until all bracketed fields are completed and reviewed. Confirm the live architecture, data flows, third-party dependencies, international disclosures, retention schedule, access/correction/deletion procedures, age policy, privacy contact and Australian Privacy Act applicability with an appropriately qualified adviser.
+Do not publish until all bracketed fields are completed and reviewed. Confirm the live architecture, data flows, third-party dependencies, international disclosures, retention schedule, access/correction/deletion procedures, age policy, privacy contact and Australian Privacy Act applicability with an appropriately qualified adviser. Confirm the registered business name and ABN before replacing the proposed-name wording with final registration details.
