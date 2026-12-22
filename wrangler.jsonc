@@ -19,11 +19,11 @@
     "AI_ENABLED": "false",
     "AI_API_BASE_URL": "https://api.openai.com/v1/chat/completions",
     "AI_MODEL": "gpt-4o-mini",
-    "OVERLOAD_ALLOWED_ORIGIN": "https://ttamlarson.github.io",
-    "EXRTN_ALLOWED_ORIGIN": "https://ttamlarson.github.io",
+    "OVERLOAD_ALLOWED_ORIGIN": "https://exrtn.com",
+    "EXRTN_ALLOWED_ORIGIN": "https://exrtn.com",
     "SUPABASE_URL": "https://myrxcuiojypesynaukir.supabase.co",
-    "EXRTN_SUCCESS_URL": "https://ttamlarson.github.io/OVERLOAD/?billing=success",
-    "EXRTN_CANCEL_URL": "https://ttamlarson.github.io/OVERLOAD/?billing=cancelled"
+    "EXRTN_SUCCESS_URL": "https://exrtn.com/?billing=success",
+    "EXRTN_CANCEL_URL": "https://exrtn.com/?billing=cancelled"
   },
   "d1_databases": [
     {
@@ -48,11 +48,11 @@
       "AI_ENABLED": "false",
       "AI_API_BASE_URL": "https://api.openai.com/v1/chat/completions",
       "AI_MODEL": "gpt-4o-mini",
-      "OVERLOAD_ALLOWED_ORIGIN": "https://ttamlarson.github.io",
-      "EXRTN_ALLOWED_ORIGIN": "https://ttamlarson.github.io",
+      "OVERLOAD_ALLOWED_ORIGIN": "https://exrtn.com",
+      "EXRTN_ALLOWED_ORIGIN": "https://exrtn.com",
       "SUPABASE_URL": "https://myrxcuiojypesynaukir.supabase.co",
-      "EXRTN_SUCCESS_URL": "https://ttamlarson.github.io/OVERLOAD/?billing=success",
-      "EXRTN_CANCEL_URL": "https://ttamlarson.github.io/OVERLOAD/?billing=cancelled"
+      "EXRTN_SUCCESS_URL": "https://exrtn.com/?billing=success",
+      "EXRTN_CANCEL_URL": "https://exrtn.com/?billing=cancelled"
     },
     "d1_databases": [
       {
