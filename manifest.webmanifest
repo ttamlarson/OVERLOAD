@@ -3,21 +3,21 @@
   "name": "EXERTION Performance Systems",
   "short_name": "EXRTN",
   "description": "EXERTION — Train. Fuel. Recover. Perform.",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "https://exrtn.com/",
+  "scope": "https://exrtn.com/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#050505",
   "theme_color": "#050505",
   "icons": [
     {
-      "src": "./icon-192.png?v=5.20.4",
+      "src": "/icon-192-5205.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png?v=5.20.4",
+      "src": "/icon-512-5205.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
