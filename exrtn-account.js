@@ -80,7 +80,7 @@
       if(action==='signup'||action==='login'){
         const email=$('exAuthEmail').value.trim(),password=$('exAuthPassword').value,name=$('exAuthName').value.trim();
         if(!email||!password)throw new Error('Enter your email and password.');if(action==='signup'&&!name)throw new Error('Enter your name to create your account.');
-        if(password.length<8)throw new Error('Use a password with at least 8 characters.');
+        if(action==='signup'&&password.length<12)throw new Error('Use a password with at least 12 characters.');
         const data=await auth(action==='signup'?'signup':'token?grant_type=password',{email,password,...(action==='signup'?{options:{emailRedirectTo:location.origin+location.pathname,data:{full_name:name}}}:{})});
         if(!data.access_token){message('Check your email to confirm the account, then sign in.');return;}
         saveSession(data);message(action==='signup'?'Account created.':'Signed in.');render();
