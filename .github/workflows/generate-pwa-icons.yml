@@ -24,12 +24,12 @@ jobs:
           python - <<'PY'
           import cairosvg
           source = "exrtn-mark.svg"
-          for size, path in [(180, "apple-touch-icon-5206.png"), (192, "icon-192-5206.png"), (512, "icon-512-5206.png")]:
+          for size, path in [(180, "apple-touch-icon-5207.png"), (192, "icon-192-5207.png"), (512, "icon-512-5207.png")]:
               cairosvg.svg2png(url=source, write_to=path, output_width=size, output_height=size)
           PY
       - name: Commit generated icons
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add apple-touch-icon-5206.png icon-192-5206.png icon-512-5206.png
+          git add apple-touch-icon-5207.png icon-192-5207.png icon-512-5207.png
           git diff --cached --quiet || (git commit -m "Generate fresh EXRTN iOS and PWA icon assets" && git pull --rebase origin exrtn-preview && git push)
