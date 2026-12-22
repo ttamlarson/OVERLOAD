@@ -47,7 +47,7 @@
   }
   async function refresh(){
     try{
-      if(session?.expires_at&&session.expires_at*1000<Date.now()+60000&&session.refresh_token){const refreshed=await auth('token?grant_type=refresh_token',{refresh_token:session.refresh_token});saveSession(refreshed);}
+      if(session?.refresh_token){const refreshed=await auth('token?grant_type=refresh_token',{refresh_token:session.refresh_token});saveSession(refreshed);}
       const data=await apiCall('/v1/billing/status');
       subscription=data.subscription;
       const owner=data.isOwner===true||data.plan==='owner';
