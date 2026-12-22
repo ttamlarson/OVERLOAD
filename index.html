@@ -2218,6 +2218,19 @@ window.addEventListener('online',()=>{if(state.settings?.syncEnabled)scheduleEnc
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&state.settings?.syncEnabled)syncNow('auto').catch(()=>{})});
 
 $('export').onclick=()=>downloadBackup('overload-backup-'+today()+'.json');
+// Merge imported history without replacing records already stored on this device.
+function mergeBackupCollection(existing,incoming){
+ const result=Array.isArray(existing)?existing.slice():[];
+ const seenIds=new Set(result.map(item=>item&&item.id!=null?String(item.id):null).filter(Boolean));
+ let added=0,skipped=0;
+ for(const item of (Array.isArray(incoming)?incoming:[])){
+  if(item&&item.id!=null&&seenIds.has(String(item.id))){skipped++;continue}
+  result.push(item);
+  if(item&&item.id!=null)seenIds.add(String(item.id));
+  added++;
+ }
+ return {items:result,added,skipped};
+}
 $('import').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
  try{
@@ -2225,13 +2238,22 @@ $('import').onchange=async e=>{
   const v=JSON.parse(await f.text());
   const validation=window.OverloadBackup?.validateBackup(v);
   if(!validation||!validation.valid)throw new Error(validation?.error||'Backup validation is unavailable. Update EXERTION before restoring.');
-  if(confirm('Replace the records on this device with this backup? EXERTION will download a separate safety copy of your current records first.')){
-   if(storageLoadError)throw new Error('Current browser data could not be read, so restore is disabled to protect it.');
-   downloadBackup('overload-pre-restore-safety-'+today()+'.json',state);
-   const d=defaults(),next={...d,...v,settings:{...d.settings,...v.settings,...(state.settings.syncRecoveryKey?{syncRecoveryKey:state.settings.syncRecoveryKey,syncEnabled:state.settings.syncEnabled,syncRevision:state.settings.syncRevision,syncDirty:true}:{})},current:{...d.current,...v.current},workouts:v.workouts,foods:v.foods,measurements:v.measurements,recoveries:v.recoveries||[],routines:v.routines||[],cardio:v.cardio||[]};
+  if(storageLoadError)throw new Error('Current browser data could not be read, so import is disabled to protect it.');
+  const collections=['workouts','foods','measurements','recoveries','routines','cardio'];
+  const preview=collections.map(key=>key+': '+(v[key]||[]).length).join(' · ');
+  if(confirm('IMPORT AND MERGE this OVERLOAD backup into EXERTION?\n\n'+preview+'\n\nExisting EXERTION records and settings will be kept. Records with matching IDs will not be duplicated. A safety backup will be downloaded first.')){
+   downloadBackup('exrtn-pre-import-safety-'+today()+'.json',state);
+   const next={...state,settings:{...v.settings,...state.settings},current:{...state.current},challenges:{...(state.challenges||{}),...(v.challenges||{}),history:[...(state.challenges?.history||[]),...(v.challenges?.history||[])]}};
+   const totals={};
+   for(const key of collections){const merged=mergeBackupCollection(state[key],v[key]);next[key]=merged.items;totals[key]=merged.added}
+   if((!state.current||!Array.isArray(state.current.exercises)||!state.current.exercises.length)&&v.current&&typeof v.current==='object')next.current={...defaults().current,...v.current};
+   if(v.programmeTemplates&&!state.programmeTemplates)next.programmeTemplates=v.programmeTemplates;
+   if(state.settings.syncRecoveryKey)next.settings={...next.settings,syncRecoveryKey:state.settings.syncRecoveryKey,syncEnabled:state.settings.syncEnabled,syncRevision:state.settings.syncRevision,syncDirty:true};
    delete next.programmes;
-   try{localStorage.setItem(KEY,JSON.stringify(next))}catch(error){throw new Error('Restore could not be saved because browser storage is full or unavailable. Your existing records have not been replaced.')}
-   state=next;storageLoadError=false;init();setPlan(state.current.type);render();afterLocalPersist();toast('Backup restored successfully');
+   try{localStorage.setItem(KEY,JSON.stringify(next))}catch(error){throw new Error('Import could not be saved because browser storage is full or unavailable. Your existing records have not been replaced.')}
+   state=next;init();setPlan(state.current.type);render();afterLocalPersist();
+   const summary=collections.map(key=>totals[key]+' '+key).join(', ');
+   toast('Import complete — added '+summary);
   }
  }catch(error){alert(error&&error.message?error.message:'Could not read this backup. Your existing records were not replaced.')}
  e.target.value='';
