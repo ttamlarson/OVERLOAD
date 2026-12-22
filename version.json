@@ -1,8 +1,8 @@
 {
   "app": "EXERTION",
-  "version": "5.20.9",
+  "version": "5.20.10",
   "releaseDate": "2026-12-22",
-  "notes": "Settings privacy controls, cleaner Home screen, and personalised member greeting.",
+  "notes": "Production launch hardening: disable staging AI endpoint.",
   "releaseNotes": [
     "Added an EXRTN Challenges tab and flagship 75 HARD daily tracker",
     "Replaced the EXRTN mark with the approved red and white interlocking symbol",
@@ -19,9 +19,10 @@
     "Added dedicated 180px Apple touch icon and 192px/512px PWA PNG icons generated from the EXRTN brand mark; refreshed install metadata and service-worker cache.",
     "Changed Apple touch icon to a new immutable PNG filename and pinned PWA start URL/scope to https://exrtn.com/ to prevent www-origin installation and stale iOS icon reuse.",
     "Canonicalized www.exrtn.com to exrtn.com and generated a fresh versioned Apple touch icon and PWA icon set.",
-    "Moved AI and camera permissions into Settings, removed the local-storage notice from Home, and personalised the signed-in account greeting."
+    "Moved AI and camera permissions into Settings, removed the local-storage notice from Home, and personalised the signed-in account greeting.",
+    "Disabled staging AI endpoint in production app metadata and removed staging Worker from production CSP."
   ],
-  "updatedAt": "2026-12-22T07:26:48.096Z",
+  "updatedAt": "2026-12-22T11:14:57.337Z",
   "changelog": [
     "Fixed legacy Apex Protocol backup import and safe tracking merge."
   ]
