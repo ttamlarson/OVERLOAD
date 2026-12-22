@@ -39,7 +39,7 @@
   }
   function render(){
     const signed=Boolean(session?.access_token);
-    const displayName=String(session?.user?.user_metadata?.full_name||session?.user?.user_metadata?.name||'').trim();const firstName=displayName.split(/\\s+/)[0];trigger.textContent=signed&&firstName?'Hi '+firstName.toUpperCase():'ACCOUNT';trigger.title=signed&&displayName?'Signed in as '+displayName:'Open your EXRTN account';
+    const displayName=String(session?.user?.user_metadata?.full_name||session?.user?.user_metadata?.name||'').trim();const firstName=displayName.split(' ')[0];trigger.textContent=signed&&firstName?'Hi '+firstName.toUpperCase():'ACCOUNT';trigger.title=signed&&displayName?'Signed in as '+displayName:'Open your EXRTN account';
     $('exAuthForm').hidden=signed||recoveryMode;$('exAuthRecovery').hidden=!recoveryMode;$('exAuthMember').hidden=!signed||recoveryMode;
     if(recoveryMode){$('exAuthTitle').textContent='Choose a new password';trigger.textContent='PASSWORD RESET';return;}
     if(signed){$('exAuthTitle').textContent='Member account';const hasName=Boolean(displayName);$('exAuthProfile').hidden=hasName;$('exAuthMemberContent').hidden=!hasName;$('exAuthDisplayName').value=displayName;$('exAuthPlan').textContent='Signed in as '+(session.user?.email||'member')+'. Subscription status is being checked.';if(hasName)refresh();else message('Add your name to finish setting up your account.');}
