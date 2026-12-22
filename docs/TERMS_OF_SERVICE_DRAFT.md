@@ -2,9 +2,11 @@
 
 **Status:** Draft for Australian legal review. Do not publish or rely on these terms until the operator identity, contact details, subscription mechanics, refund process, consumer guarantees and liability clauses have been reviewed.
 
+**Public business identity:** Larson Industries (proposed business name; registration pending)  
+**Operator:** The sole trader operating as Larson Industries  
+**Product:** EXRTN  
+**ABN:** Not currently registered  
 **Effective date:** [insert date]  
-**Operator/legal entity:** [insert registered legal name]  
-**ABN/ACN (if applicable):** [insert]  
 **Support contact:** [insert monitored support email]  
 **Business address:** [insert]
 
@@ -14,11 +16,13 @@ These terms apply when you access or use EXRTN. By using the service, you agree 
 
 ## 2. What EXRTN provides
 
-EXRTN is a fitness and strength-training software service. Features may include workout planning and logging, programme templates, nutrition tracking, measurements, recovery tracking, progression insights, challenges, backups and optional account or cloud services. Features may change as the product develops.
+EXRTN is a fitness and strength-training software service operated as a product of Larson Industries. Features may include workout planning and logging, programme templates, nutrition tracking, measurements, recovery tracking, progression insights, challenges, backups and optional account or cloud services. Features may change as the product develops.
 
 Core local features may be available without a paid subscription. Paid features, if offered, are identified in the app before purchase.
 
-## 3. Accounts and security
+## 3. Operator and accounts
+
+Larson Industries is the proposed public business name of the sole trader operating EXRTN. It is not a company or incorporated entity. The business name registration and ABN are pending; the operator details must be updated once registration is complete.
 
 You must provide accurate account information, keep your login credentials secure and tell EXRTN promptly if you suspect unauthorised access. You are responsible for activity on your account to the extent permitted by law.
 
@@ -62,7 +66,7 @@ EXRTN may be updated, suspended or changed to maintain security, comply with law
 
 ## 10. Intellectual property
 
-EXRTN's software, branding, design and original content are owned by or licensed to the operator. You may use the service for personal, non-commercial use in accordance with these terms. You must not copy, resell or commercially exploit EXRTN without written permission.
+EXRTN's software, branding, design and original content are owned by or licensed to the sole trader operating as Larson Industries. You may use the service for personal, non-commercial use in accordance with these terms. You must not copy, resell or commercially exploit EXRTN without written permission.
 
 ## 11. Suspension and termination
 
@@ -74,7 +78,7 @@ To the extent permitted by law, EXRTN is not responsible for indirect loss arisi
 
 ## 13. Governing law and disputes
 
-These terms are intended to be governed by the laws of [insert Australian State or Territory], and applicable Commonwealth laws. The final clause must preserve any non-excludable consumer rights and jurisdictional protections.
+These terms are intended to be governed by the laws of Western Australia and applicable Commonwealth laws. The final clause must preserve any non-excludable consumer rights and jurisdictional protections.
 
 ## 14. Contact
 
@@ -84,4 +88,4 @@ For support, billing questions, complaints or legal notices, contact [insert mon
 
 ## Publication gate
 
-Do not publish until the operator's legal identity, ABN/ACN if applicable, support contact, governing jurisdiction, subscription renewal/cancellation flow, refund process, consumer guarantee language, account deletion procedure and any liability clauses are reviewed by an Australian legal adviser.
+Do not publish until the operator's legal identity, registered business name and ABN details, support contact, business address, subscription renewal/cancellation flow, refund process, consumer guarantee language, account deletion procedure and any liability clauses are reviewed by an Australian legal adviser.
