@@ -50,7 +50,9 @@ function originHeaders(request,env){
     const host=parsed.hostname.toLowerCase();
     const configured=String(env.EXRTN_ALLOWED_ORIGIN||"");
     const configuredHost=configured?new URL(configured).hostname.toLowerCase():"";
-    allowed=parsed.protocol==="https:"&&(origin===configured||host==="exrtn-preview.pages.dev"||host.endsWith(".exrtn-preview.pages.dev"))&&(configuredHost==="exrtn-preview.pages.dev"||origin===configured);
+    const productionHosts=new Set(["exrtn.com","www.exrtn.com"]);
+    const previewHost=host==="exrtn-preview.pages.dev"||host.endsWith(".exrtn-preview.pages.dev");
+    allowed=parsed.protocol==="https:"&&(productionHosts.has(host)||previewHost||origin===configured||host===configuredHost);
   }catch{}
   if(!allowed)return null;
   return {"access-control-allow-origin":origin,"vary":"Origin","access-control-allow-headers":"authorization,content-type,stripe-signature","access-control-allow-methods":"GET,POST,OPTIONS"};
