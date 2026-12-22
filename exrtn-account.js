@@ -18,8 +18,8 @@
   document.body.appendChild(overlay);
   const $=id=>overlay.querySelector('#'+id),status=$('exAuthStatus');
   const message=s=>{status.textContent=s};
-  const saveSession=s=>{session=s;try{if(s)sessionStorage.setItem('exrtn_auth_session',JSON.stringify(s));else sessionStorage.removeItem('exrtn_auth_session')}catch{}};
-  try{session=JSON.parse(sessionStorage.getItem('exrtn_auth_session')||'null')}catch{session=null}
+  const saveSession=s=>{session=s;try{if(s){localStorage.setItem('exrtn_auth_session',JSON.stringify(s));sessionStorage.removeItem('exrtn_auth_session')}else{localStorage.removeItem('exrtn_auth_session');sessionStorage.removeItem('exrtn_auth_session')}}catch{}};
+  try{const saved=localStorage.getItem('exrtn_auth_session')||sessionStorage.getItem('exrtn_auth_session');session=saved?JSON.parse(saved):null;if(session)localStorage.setItem('exrtn_auth_session',JSON.stringify(session));sessionStorage.removeItem('exrtn_auth_session')}catch{session=null}
   const recoveryParams=new URLSearchParams(location.hash.replace(/^#/,'').replace(/^\?/,''));
   if(recoveryParams.get('type')==='recovery'&&recoveryParams.get('access_token')){session={access_token:recoveryParams.get('access_token'),refresh_token:recoveryParams.get('refresh_token')||'',expires_at:Math.floor(Date.now()/1000)+3600};recoveryMode=true;saveSession(session);history.replaceState(null,'',location.pathname+location.search);}
   const configured=()=>Boolean(base.startsWith('https://')&&key&&api.startsWith('https://'));
