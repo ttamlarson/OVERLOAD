@@ -1,6 +1,6 @@
 {
   "app": "EXERTION",
-  "version": "5.20.8",
+  "version": "5.20.9",
   "releaseDate": "2026-12-22",
   "notes": "Settings privacy controls, cleaner Home screen, and personalised member greeting.",
   "releaseNotes": [
@@ -20,5 +20,9 @@
     "Changed Apple touch icon to a new immutable PNG filename and pinned PWA start URL/scope to https://exrtn.com/ to prevent www-origin installation and stale iOS icon reuse.",
     "Canonicalized www.exrtn.com to exrtn.com and generated a fresh versioned Apple touch icon and PWA icon set.",
     "Moved AI and camera permissions into Settings, removed the local-storage notice from Home, and personalised the signed-in account greeting."
+  ],
+  "updatedAt": "2026-12-22T07:26:48.096Z",
+  "changelog": [
+    "Fixed legacy Apex Protocol backup import and safe tracking merge."
   ]
 }
