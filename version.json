@@ -1,8 +1,8 @@
 {
   "app": "EXERTION",
-  "version": "5.20.0",
-  "releaseDate": "2026-12-20",
-  "notes": "Adds verified lifetime owner access and member display-name account experience.",
+  "version": "5.20.1",
+  "releaseDate": "2026-12-22",
+  "notes": "Fixes EXRTN iPhone Home Screen icon and refreshes PWA icon assets.",
   "releaseNotes": [
     "Added an EXRTN Challenges tab and flagship 75 HARD daily tracker",
     "Replaced the EXRTN mark with the approved red and white interlocking symbol",
@@ -12,6 +12,7 @@
     "Added a matching trophy line icon to the Challenges navigation tab",
     "Bumped service-worker and app version metadata to 5.19.0",
     "Added secure server-verified lifetime owner entitlement and owner billing bypass",
-    "Displays lifetime owner access in the account panel and hides paid subscription actions"
+    "Displays lifetime owner access in the account panel and hides paid subscription actions",
+    "Fixed iOS Home Screen icon to use the EXRTN 180px PNG touch icon; aligned 192px and 512px PWA icons and refreshed install metadata."
   ]
 }
