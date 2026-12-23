@@ -6,11 +6,11 @@ This is an internal release record, not a customer-facing promise that every lau
 
 - Repository: `ttamlarson/OVERLOAD`
 - Branch: `exrtn-preview`
-- Release version: `5.20.10`
-- The app shell, update manager, beta feedback client and service worker version identifiers were aligned to 5.20.10.
+- Release version: `5.20.11`
+- The app shell, update manager, beta feedback client and service worker version identifiers were aligned to 5.20.11.
 - Production app metadata no longer points the AI coach at the staging Worker; the staging Worker origin was removed from the app-shell Content Security Policy.
-- GitHub Actions validation run for commit `e05b37a61884973e14e952c80d06cab85de73bd7` completed successfully. Checks included account-client syntax, application JavaScript/PWA metadata, and coach engine/API tests.
-- Cloudflare Pages deployment for that commit is active in the `exrtn-preview` Pages project.
+- GitHub Actions validation run for commit `149bacdc0eed1f623b3e6743c29c3a228e00b369` completed successfully. Checks included account-client syntax, application JavaScript/PWA metadata, and coach engine/API tests.
+- Cloudflare Pages production deployment for commit `4a2d4f23619535a8df8dbb491fb421c1dc78f614` completed successfully and is the canonical deployment aliased to both `https://exrtn.com` and `https://www.exrtn.com`.
 - The production billing Worker is deployed and bound to the production D1 database.
 - Stripe monthly and annual checkout prices have previously been confirmed as A$9.99 and A$69.99 respectively. Checkout configuration is present.
 
@@ -45,7 +45,7 @@ The code release is deployed and automated checks pass. Treat the product as a c
 - Mitigation committed in `d81ea64047eb5513959dabac2753ed86ff9688ad`: cloud sync activation/connect/restore controls are paused, existing recovery keys are preserved, local snapshot recovery remains available, and no remote cloud copies are deleted.
 - Release bumped to **5.20.11** to ensure installed PWAs can receive the safety change. Version metadata, update manager, feedback client, service worker cache name and cache-busted HTML assets were updated together.
 - Supabase security scan reports no critical issues. It still reports leaked-password protection disabled. The Supabase organization is on the Free tier; the feature is documented as Pro-and-above, so enabling it would require a plan change. No upgrade was made.
-- GitHub validation for the sync safety change completed successfully before the version bump. The 5.20.11 release validation and deployment must be checked against the final version-bump commit before treating that release as validated.
+- GitHub validation for the sync safety change completed successfully before the version bump. GitHub Actions validation for commit `149bacdc0eed1f623b3e6743c29c3a228e00b369` passed. Cloudflare subsequently deployed the branch's later readiness-document commit `4a2d4f23619535a8df8dbb491fb421c1dc78f614` as the canonical production deployment on both custom domains.
 
 ## Additional remaining launch gates
 
@@ -54,3 +54,18 @@ The code release is deployed and automated checks pass. Treat the product as a c
 3. Decide whether to upgrade Supabase to Pro for leaked-password protection; no upgrade is assumed or authorised.
 4. Publish reviewed privacy, terms, refunds and support details only after the operator contact information and actual retention/overseas-processing disclosures are supplied and verified.
 5. Complete the fresh physical-device smoke test and import the owner's backup on the owner's device. This cannot be performed remotely.
+
+
+## Follow-up completion attempt — 23 December 2026
+
+- Verified Cloudflare Pages production deployment `bc0d4003-f811-4512-920f-7b52246f2058` completed all stages successfully and is aliased to `https://exrtn.com` and `https://www.exrtn.com`. It contains the branch state including the 5.20.11 sync safety change.
+- Confirmed production billing D1 contains the EXRTN billing/customer/event/subscription tables plus legacy account/session tables. The separate legacy encrypted-sync D1 contains only recovery-key-based sync and revision-history tables; it has no Supabase user ownership mapping.
+- Confirmed the production billing Worker verifies Supabase JWTs and reads/writes Stripe billing metadata, but its deployed route set does not include an account deletion endpoint or an EXRTN encrypted-sync route. The old sync Worker accepts a recovery-key-derived credential and is not linked to a Supabase account or the production billing entitlement check.
+- Therefore the cloud-sync migration and account deletion cannot safely be completed by simply pointing the PWA at the old Worker or deleting a Supabase identity. Doing so risks orphaning or deleting the wrong user's encrypted backups and leaving Stripe/billing records behind. Sync remains deliberately paused; no cloud backup or billing data was changed.
+- Supabase project is healthy, on the Free plan, and the current security scan reports one warning: leaked-password protection disabled. No Auth settings write operation is available through the connected project tools; enabling the feature also requires the Pro plan. No paid plan change was made.
+- Privacy and Terms remain unpublished review drafts. The monitored support/privacy email, business contact address, effective date and final operator registration details remain unresolved; no contact details or legal identity were invented.
+- Physical-device verification and owner backup import remain uncompleted because they require interaction with the owner's iPhone/browser storage. No claim is made that the backup has been restored on-device.
+
+## Current release decision
+
+EXRTN 5.20.11 is deployed on both public domains and automated code checks pass. It is **not yet cleared for unrestricted commercial launch**. The remaining blockers are: (a) EXRTN-owned sync migration and coordinated deletion implementation, (b) decision/plan change for leaked-password protection, (c) completed legal operator/contact details and legal review, and (d) owner-run iPhone/backup verification plus a genuine production webhook observation. Keep encrypted cloud sync disabled until its replacement is deployed and tested.
