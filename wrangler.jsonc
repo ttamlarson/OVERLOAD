@@ -17,9 +17,7 @@
   },
   "vars": {
     "AI_ENABLED": "false",
-    "AI_API_BASE_URL": "https://api.openai.com/v1/chat/completions",
-    "AI_MODEL": "gpt-4o-mini",
-    "OVERLOAD_ALLOWED_ORIGIN": "https://exrtn.com",
+    "AI_MODEL": "@cf/meta/llama-3.1-8b-instruct",
     "EXRTN_ALLOWED_ORIGIN": "https://exrtn.com",
     "SUPABASE_URL": "https://myrxcuiojypesynaukir.supabase.co",
     "EXRTN_SUCCESS_URL": "https://exrtn.com/?billing=success",
@@ -33,22 +31,10 @@
       "migrations_dir": "migrations"
     }
   ],
-  "ratelimits": [
-    {
-      "name": "AI_RATE_LIMITER",
-      "namespace_id": "3104",
-      "simple": {
-        "limit": 10,
-        "period": 60
-      }
-    }
-  ],
   "previews": {
     "vars": {
       "AI_ENABLED": "false",
-      "AI_API_BASE_URL": "https://api.openai.com/v1/chat/completions",
-      "AI_MODEL": "gpt-4o-mini",
-      "OVERLOAD_ALLOWED_ORIGIN": "https://exrtn.com",
+      "AI_MODEL": "@cf/meta/llama-3.1-8b-instruct",
       "EXRTN_ALLOWED_ORIGIN": "https://exrtn.com",
       "SUPABASE_URL": "https://myrxcuiojypesynaukir.supabase.co",
       "EXRTN_SUCCESS_URL": "https://exrtn.com/?billing=success",
@@ -61,16 +47,9 @@
         "database_id": "7e71b281-5dbf-4419-9d43-2eca1c57bc51",
         "migrations_dir": "migrations"
       }
-    ],
-    "ratelimits": [
-      {
-        "name": "AI_RATE_LIMITER",
-        "namespace_id": "3104",
-        "simple": {
-          "limit": 10,
-          "period": 60
-        }
-      }
     ]
+  },
+  "ai": {
+    "binding": "AI"
   }
 }
