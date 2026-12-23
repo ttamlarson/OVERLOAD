@@ -5,18 +5,18 @@
 The Coach also supports consent-based programme generation. It sends only the selected goal, focus, weekly frequency, session duration, experience band, equipment list and split preference. The Worker allow-lists and bounds these fields, requires a structured programme response, and validates day and exercise limits. Generated drafts remain unsaved until the user explicitly saves them to the existing local programme library. No workout, food, recovery or measurement history is sent for this task.
 
 
-The PWA now includes an optional Coach-screen AI review panel. It previews the exact compact summary snapshot, requires a fresh per-request consent checkbox after each preview, sends only the allow-listed weekly-review fields, uses a strict GitHub Pages origin allow-list and an IP-keyed Cloudflare rate limit, and renders returned model text as escaped text. The Worker enforces the request-size limit while streaming the body rather than buffering an oversized body first. The endpoint metadata points to the Worker hostname. The Worker uses exact-origin checks and per-IP rate limiting rather than Cloudflare Access browser cookies. The panel remains local-only and reports that it is disconnected in the meantime.
+The PWA now includes an optional Coach-screen AI review panel. It previews the exact compact summary snapshot, requires a fresh per-request consent checkbox after each preview, sends only the allow-listed weekly-review fields, uses the exact EXRTN production origin allow-list and a hashed-IP D1 rate limit, and renders returned model text as escaped text. The Worker enforces the request-size limit while streaming the body rather than buffering an oversized body first. The endpoint metadata points to the production Worker. The Worker uses exact-origin checks, Supabase JWT verification and hashed-IP D1 rate limiting rather than Cloudflare Access browser cookies. The panel is connected to the production Worker. Every cloud request still requires fresh consent and a verified signed-in EXRTN account.
 
 
 The deterministic browser coaching engine remains the offline baseline. Production AI requests use Cloudflare Workers AI through the `AI` binding, verified Supabase account tokens, an exact EXRTN origin allow-list and a hashed-IP D1 rate limit. No external provider API key is required.
 
 ## Security boundary
 
-- The browser-to-Worker endpoint is public because iOS Safari blocks dependable third-party Cloudflare Access cookies between GitHub Pages and `workers.dev`. The Worker therefore enforces an exact `OVERLOAD_ALLOWED_ORIGIN` match and Cloudflare IP-keyed rate limiting (10 requests per minute). Origin checking is a browser boundary, not user authentication; non-browser clients can forge an Origin header, so provider spend limits and monitoring remain important.
-- Provider credentials stay in Worker secrets; never place them in PWA JavaScript or local storage.
-- A Cloudflare Rate Limiting binding named `AI_RATE_LIMITER` is mandatory. Limits are keyed by `cf-connecting-ip`; requests without an IP share a fallback bucket.
-- Requests require an exact `OVERLOAD_ALLOWED_ORIGIN` match and are capped at 12 KB.
-- `AI_ENABLED` defaults to false. The endpoint refuses requests until explicitly enabled.
+- The browser-to-Worker endpoint is cross-origin on `workers.dev`; the Worker enforces an exact `EXRTN_ALLOWED_ORIGIN` match, a verified Supabase access token and a hashed-IP D1 rate limit of 10 requests per minute. Origin checking is not authentication; the signed account token is the authorization boundary.
+- Production inference uses the Cloudflare Workers AI binding. No third-party provider key is stored in the Worker or browser.
+- The D1 table `exrtn_ai_rate_limits` stores a short-lived hash of the client IP and minute bucket; raw IP addresses are not stored in this table.
+- Requests require an exact `EXRTN_ALLOWED_ORIGIN` match and are capped at 12 KB.
+- `AI_ENABLED` is true on the production Worker; new or staging deployments should default it to false until their bindings and privacy controls are configured.
 - Only four bounded task types are accepted. The Worker builds a task-specific allow-listed context and drops unknown fields, free-form notes and raw food records.
 - Explicit `consent: true` is required on every request. The client must show what data will be sent before asking for consent.
 - Model output is parsed and validated; malformed output is rejected. Suggestions never write back into the user's programme or records.
@@ -40,7 +40,7 @@ The request intentionally excludes user identifiers, exact body measurements, fr
 
 Headers:
 - `Content-Type: application/json`
-- Browser requests use a normal cross-origin HTTPS POST; no Access cookie or reusable bearer token is required.
+- Browser requests use a cross-origin HTTPS POST with `Authorization: Bearer <Supabase access token>`. Cloudflare Access cookies are not required.
 
 Body:
 ```json
@@ -66,11 +66,11 @@ Success returns a concise structured result with a title, summary, suggestions, 
 1. Bind Cloudflare Workers AI as `AI` on the existing EXRTN production Worker.
 2. Configure `AI_ENABLED=true`, `AI_MODEL=@cf/meta/llama-3.1-8b-instruct` and `EXRTN_ALLOWED_ORIGIN=https://exrtn.com`.
 3. Keep `SYNC_DB` bound to the EXRTN billing database and provision `exrtn_ai_rate_limits` for hashed-IP rate limiting. No AI provider secret is needed.
-4. Set the exact Worker URL in the PWA `meta[name="overload-ai-endpoint"]` value and add that exact HTTPS hostname to the `connect-src` directive in the PWA Content Security Policy. Do not use a broad wildcard. Keep the endpoint metadata blank until both changes are reviewed.
-5. Do not put the GitHub Pages-hosted PWA behind a cross-site Access-cookie requirement. The public AI endpoint is protected by exact-origin checks, per-IP rate limiting, bounded task schemas and consent.
+4. Set the exact production Worker URL in the PWA `meta[name="overload-ai-endpoint"]` value and allow that exact HTTPS hostname in the PWA Content Security Policy `connect-src`. Do not use a broad wildcard.
+5. Do not put the PWA behind a cross-site Access-cookie requirement. The endpoint uses exact-origin checks, verified account tokens, bounded task schemas and fresh consent.
 6. Keep the AI request cap at 10 requests per IP per minute and monitor Workers AI usage in Cloudflare.
 7. Run tests, verify Access rejection, origin rejection, rate limiting and provider failure, then test with non-sensitive synthetic data.
-8. Keep `AI_ENABLED=false` until the PWA consent UI and privacy notice are released and reviewed.
+8. Keep `AI_ENABLED=false` in staging; production is enabled with the consent UI and privacy notice deployed.
 
 ## Tests
 
