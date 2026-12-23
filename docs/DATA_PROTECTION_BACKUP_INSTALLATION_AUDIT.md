@@ -1,7 +1,7 @@
 # OVERLOAD data protection, backup and installation audit
 
-**Source-reviewed release:** 5.15.20  
-**Remediation included:** 5.14.2–5.15.20 (offline shell, backup validation, encrypted sync and recovery)  
+**Source-reviewed release:** 5.20.12  
+**Remediation included:** 5.14.2–5.20.12 (offline shell, backup validation, encrypted sync, recovery and AI activation)  
 **Architecture:** static GitHub Pages PWA; local-first browser storage; optional client-encrypted Cloudflare D1 sync.
 
 ## Executive summary
@@ -19,7 +19,7 @@ This is a privacy advantage compared with a centrally hosted user database, but 
 | Save failures | Previous save path could throw on quota/storage errors; quiet persist failures were possible | Hardened with visible warning |
 | Backup export | JSON export existed; object URL was revoked immediately after click | Fixed with delayed URL cleanup and metadata |
 | Backup restore | Validation was minimal and safety copy depended on a legacy global not loaded by this app | Hardened in 5.14.3: shared tested validator, schema-version enforcement, bounded record collections, and a downloaded pre-restore safety backup |
-| AI coaching | Cloud AI was not connected to the browser client | 5.14.4 adds an optional exact-data preview, fresh per-request consent and a fixed deployment-time endpoint; remains disconnected until Cloudflare Access, rate limiting, CSP and Worker secrets are configured |
+| AI coaching | Cloud AI was previously disconnected | Production connected in 5.20.12 using Cloudflare Workers AI, verified Supabase account tokens, explicit consent, owner lifetime entitlement and hashed-IP D1 rate limiting; physical-device acceptance remains pending |
 | Restore compatibility | Legacy exports remain accepted when core record arrays are present | Preserved |
 | Offline shell | Service worker cache used query-string versions that did not match some script URLs | Fixed with query-insensitive cache matching and aligned core assets |
 | PWA identity | Manifest used stale icon query versions and did not explicitly include standard 192/512 PNG icons | Fixed |
