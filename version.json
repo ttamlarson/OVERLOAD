@@ -1,10 +1,10 @@
 {
   "app": "EXERTION",
-  "version": "5.20.14",
+  "version": "5.20.15",
   "releaseDate": "2026-12-23",
   "notes": "Refresh AI coaching endpoint configuration and invalidate stale PWA assets.",
   "releaseNotes": [
-    "Refreshes expired EXRTN account sessions before AI coaching requests."
+    "Improves compatibility with Workers AI structured response formats."
   ],
   "updatedAt": "2026-12-23T01:00:00+08:00",
   "changelog": [
