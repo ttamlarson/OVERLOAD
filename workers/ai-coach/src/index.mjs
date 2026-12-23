@@ -177,7 +177,7 @@ export async function verifyAccessToken(token, env) {
 
 export async function handleRequest(request, env) {
   const origin = request.headers.get("Origin") || "";
-  const allowedOrigin = String(env.OVERLOAD_ALLOWED_ORIGIN || "");
+  const allowedOrigin = String(env.EXRTN_ALLOWED_ORIGIN || env.OVERLOAD_ALLOWED_ORIGIN || "");
   if (!allowedOrigin || origin !== allowedOrigin) return json({ error: "Origin not allowed." }, 403);
   const cors = { "access-control-allow-origin": allowedOrigin, "access-control-allow-credentials": "true", "vary": "Origin" };
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...cors, "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type, authorization", "access-control-max-age": "600" } });
@@ -189,7 +189,7 @@ export async function handleRequest(request, env) {
   if (!member) return json({ error: "Sign in to an EXRTN account to use AI coaching." }, 401, cors);
   if (!env.SYNC_DB) return json({ error: "Membership service is unavailable." }, 503, cors);
   const entitlement = await env.SYNC_DB.prepare("SELECT status FROM exrtn_subscriptions WHERE user_id = ? ORDER BY updated_at DESC").bind(member.id).all();
-  if (!(entitlement.results || []).some(row => ["active", "trialing"].includes(row.status))) {
+  if (!member.isOwner && !(entitlement.results || []).some(row => ["active", "trialing"].includes(row.status))) {
     return json({ error: "An active EXRTN subscription is required for AI coaching." }, 402, cors);
   }
   const length = Number(request.headers.get("content-length") || 0);
@@ -199,10 +199,19 @@ export async function handleRequest(request, env) {
   // Keep the provider key server-side and enforce a strict origin plus an
   // IP-keyed Cloudflare rate limit. This endpoint accepts only minimized,
   // consented task payloads; it never exposes provider credentials.
-  if (!env.AI_RATE_LIMITER || typeof env.AI_RATE_LIMITER.limit !== "function") return json({ error: "Rate limiting is not configured." }, 503, cors);
   const clientIp = request.headers.get("cf-connecting-ip") || "unknown";
-  const limit = await env.AI_RATE_LIMITER.limit({ key: "ip:" + clientIp });
-  if (!limit.success) return json({ error: "AI coaching limit reached. Try again later." }, 429, cors);
+  const minute = Math.floor(Date.now() / 60000);
+  const rateKey = await sha256Hex(clientIp + ":exrtn-ai:" + minute);
+  let rate;
+  try {
+    rate = await env.SYNC_DB.prepare(
+      "INSERT INTO exrtn_ai_rate_limits (bucket, window_start, request_count) VALUES (?, ?, 1) ON CONFLICT(bucket) DO UPDATE SET request_count = request_count + 1 RETURNING request_count"
+    ).bind(rateKey, minute).first();
+    if (minute % 10 === 0) await env.SYNC_DB.prepare("DELETE FROM exrtn_ai_rate_limits WHERE window_start < ?").bind(minute - 2).run();
+  } catch {
+    return json({ error: "AI rate limiting is temporarily unavailable." }, 503, cors);
+  }
+  if (!rate || rate.request_count > 10) return json({ error: "AI coaching limit reached. Try again later." }, 429, cors);
   let raw;
   try {
     const reader = request.body?.getReader();
@@ -228,22 +237,22 @@ export async function handleRequest(request, env) {
   }
   const safe = sanitiseRequest(raw);
   if (!safe) return json({ error: "A valid task and explicit consent are required." }, 400, cors);
-  const apiKey = env.AI_API_KEY;
-  const endpoint = String(env.AI_API_BASE_URL || "https://api.openai.com/v1/chat/completions");
-  const model = String(env.AI_MODEL || "");
-  if (!apiKey || !model || !endpoint.startsWith("https://")) return json({ error: "AI provider is not configured." }, 503, cors);
+  if (!env.AI || typeof env.AI.run !== "function") return json({ error: "AI inference is not configured." }, 503, cors);
+  const model = String(env.AI_MODEL || "@cf/meta/llama-3.1-8b-instruct");
   try {
-    const providerResponse = await fetch(endpoint, {
-      method: "POST",
-      headers: { "authorization": "Bearer " + apiKey, "content-type": "application/json" },
-      body: JSON.stringify({ model, messages: buildMessages(safe), temperature: 0.3, response_format: { type: "json_object" } }),
-      signal: AbortSignal.timeout(20000)
+    const payload = await env.AI.run(model, {
+      messages: buildMessages(safe),
+      temperature: 0.3,
+      max_tokens: safe.task === "programme_generation" ? 1800 : 900,
+      response_format: { type: "json_object" }
     });
-    if (!providerResponse.ok) return json({ error: providerResponse.status === 429 ? "AI service is busy. Try again later." : "AI coaching is temporarily unavailable." }, 502, cors);
-    const payload = await providerResponse.json();
-    const content = payload?.choices?.[0]?.message?.content;
+    const modelResponse = payload?.response ?? payload?.choices?.[0]?.message?.content;
     let parsed;
-    try { parsed = validateModelResponse(JSON.parse(content), safe.task === "programme_generation"); if (parsed && safe.task === "programme_generation" && parsed.programme.days.length !== safe.context.daysPerWeek) parsed = null; } catch { parsed = null; }
+    try {
+      const decoded = typeof modelResponse === "string" ? JSON.parse(modelResponse) : modelResponse;
+      parsed = validateModelResponse(decoded, safe.task === "programme_generation");
+      if (parsed && safe.task === "programme_generation" && parsed.programme.days.length !== safe.context.daysPerWeek) parsed = null;
+    } catch { parsed = null; }
     if (!parsed) return json({ error: "AI response did not meet the required format." }, 502, cors);
     const usage = payload?.usage && typeof payload.usage === "object" ? {
       promptTokens: numeric(payload.usage.prompt_tokens),
@@ -251,8 +260,9 @@ export async function handleRequest(request, env) {
       totalTokens: numeric(payload.usage.total_tokens)
     } : null;
     return json({ result: parsed, usage, requestId: crypto.randomUUID() }, 200, cors);
-  } catch {
-    return json({ error: "AI coaching timed out or is temporarily unavailable." }, 502, cors);
+  } catch (error) {
+    console.error("EXRTN AI inference failed", String(error?.message || error).slice(0, 180));
+    return json({ error: "AI coaching is temporarily unavailable. Try again shortly." }, 502, cors);
   }
 }
 
@@ -266,12 +276,12 @@ const constantTimeEqual = (a, b) => {
 };
 export async function handleSyncRequest(request, env) {
   const origin = request.headers.get("Origin") || "";
-  const allowedOrigin = String(env.OVERLOAD_ALLOWED_ORIGIN || "");
+  const allowedOrigin = String(env.EXRTN_ALLOWED_ORIGIN || env.EXRTN_ALLOWED_ORIGIN || env.OVERLOAD_ALLOWED_ORIGIN || "");
   if (!allowedOrigin || origin !== allowedOrigin) return json({ error: "Origin not allowed." }, 403);
   const cors = { "access-control-allow-origin": allowedOrigin, "vary": "Origin" };
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...cors, "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type, authorization", "access-control-max-age": "600" } });
   if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, cors);
-  if (!env.SYNC_DB) return json({ error: "Encrypted sync storage is not configured." }, 503, cors);
+  if (!env.ENCRYPTED_SYNC_DB) return json({ error: "Encrypted sync storage is not configured." }, 503, cors);
   const authorization = request.headers.get("authorization") || "";
   const authToken = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
   if (!/^[a-f0-9]{64}$/.test(authToken)) return json({ error: "A valid sync credential is required." }, 401, cors);
@@ -286,11 +296,11 @@ export async function handleSyncRequest(request, env) {
   } catch { return json({ error: "Invalid sync request." }, 400, cors); }
   if (!input || typeof input.syncId !== "string" || !/^[a-f0-9]{64}$/.test(input.syncId) || !["get", "put"].includes(input.action)) return json({ error: "Invalid sync request." }, 400, cors);
   const expectedId = input.syncId;
-  const existing = await env.SYNC_DB.prepare("SELECT sync_id, auth_hash, revision, ciphertext, iv, updated_at FROM overload_sync WHERE sync_id = ?").bind(expectedId).first();
+  const existing = await env.ENCRYPTED_SYNC_DB.prepare("SELECT sync_id, auth_hash, revision, ciphertext, iv, updated_at FROM overload_sync WHERE sync_id = ?").bind(expectedId).first();
   if (existing && !constantTimeEqual(existing.auth_hash, authHash)) return json({ error: "Recovery key is not valid for this backup." }, 401, cors);
   if (input.action === "get") {
     if (!existing) return json({ error: "No cloud backup exists for this recovery key." }, 404, cors);
-    const stored = await env.SYNC_DB.prepare("SELECT chunk_data FROM overload_sync_chunks WHERE sync_id = ? AND revision = ? ORDER BY chunk_index").bind(expectedId, existing.revision).all();
+    const stored = await env.ENCRYPTED_SYNC_DB.prepare("SELECT chunk_data FROM overload_sync_chunks WHERE sync_id = ? AND revision = ? ORDER BY chunk_index").bind(expectedId, existing.revision).all();
     const chunks = (stored?.results || []).map(row => row.chunk_data);
     if (!chunks.length) return json({ error: "Cloud backup data is incomplete. Local records have not been changed." }, 503, cors);
     return json({ revision: existing.revision, chunks, iv: existing.iv, updatedAt: existing.updated_at }, 200, cors);
@@ -303,14 +313,14 @@ export async function handleSyncRequest(request, env) {
   }
   const now = new Date().toISOString();
   const chunkInserts = (revision, chunks) => chunks.map((chunk, index) =>
-    env.SYNC_DB.prepare("INSERT INTO overload_sync_chunks (sync_id, revision, chunk_index, chunk_data) VALUES (?, ?, ?, ?)")
+    env.ENCRYPTED_SYNC_DB.prepare("INSERT INTO overload_sync_chunks (sync_id, revision, chunk_index, chunk_data) VALUES (?, ?, ?, ?)")
       .bind(expectedId, revision, index, chunk)
   );
   if (!existing) {
     if (input.revision !== 0) return json({ error: "Cloud revision changed. Refresh before uploading." }, 409, cors);
     try {
-      await env.SYNC_DB.batch([
-        env.SYNC_DB.prepare("INSERT INTO overload_sync (sync_id, auth_hash, revision, ciphertext, iv, updated_at) VALUES (?, ?, 1, '', ?, ?)").bind(expectedId, authHash, input.iv, now),
+      await env.ENCRYPTED_SYNC_DB.batch([
+        env.ENCRYPTED_SYNC_DB.prepare("INSERT INTO overload_sync (sync_id, auth_hash, revision, ciphertext, iv, updated_at) VALUES (?, ?, 1, '', ?, ?)").bind(expectedId, authHash, input.iv, now),
         ...chunkInserts(1, input.chunks)
       ]);
     } catch {
@@ -319,14 +329,14 @@ export async function handleSyncRequest(request, env) {
     return json({ revision: 1, updatedAt: now }, 200, cors);
   }
   if (existing.revision !== input.revision) return json({ error: "A newer cloud version exists. Restore it or resolve the conflict before uploading.", revision: existing.revision }, 409, cors);
-  const results = await env.SYNC_DB.batch([
-    env.SYNC_DB.prepare("INSERT OR IGNORE INTO overload_sync_history (sync_id, revision, ciphertext, iv, updated_at) SELECT sync_id, revision, '', iv, updated_at FROM overload_sync WHERE sync_id = ? AND revision = ?").bind(expectedId, existing.revision),
-    env.SYNC_DB.prepare("INSERT OR IGNORE INTO overload_sync_history_chunks (sync_id, revision, chunk_index, chunk_data) SELECT sync_id, revision, chunk_index, chunk_data FROM overload_sync_chunks WHERE sync_id = ? AND revision = ?").bind(expectedId, existing.revision),
-    env.SYNC_DB.prepare("UPDATE overload_sync SET revision = revision + 1, ciphertext = '', iv = ?, updated_at = ? WHERE sync_id = ? AND revision = ?").bind(input.iv, now, expectedId, input.revision),
-    env.SYNC_DB.prepare("DELETE FROM overload_sync_chunks WHERE sync_id = ? AND revision = ?").bind(expectedId, existing.revision),
+  const results = await env.ENCRYPTED_SYNC_DB.batch([
+    env.ENCRYPTED_SYNC_DB.prepare("INSERT OR IGNORE INTO overload_sync_history (sync_id, revision, ciphertext, iv, updated_at) SELECT sync_id, revision, '', iv, updated_at FROM overload_sync WHERE sync_id = ? AND revision = ?").bind(expectedId, existing.revision),
+    env.ENCRYPTED_SYNC_DB.prepare("INSERT OR IGNORE INTO overload_sync_history_chunks (sync_id, revision, chunk_index, chunk_data) SELECT sync_id, revision, chunk_index, chunk_data FROM overload_sync_chunks WHERE sync_id = ? AND revision = ?").bind(expectedId, existing.revision),
+    env.ENCRYPTED_SYNC_DB.prepare("UPDATE overload_sync SET revision = revision + 1, ciphertext = '', iv = ?, updated_at = ? WHERE sync_id = ? AND revision = ?").bind(input.iv, now, expectedId, input.revision),
+    env.ENCRYPTED_SYNC_DB.prepare("DELETE FROM overload_sync_chunks WHERE sync_id = ? AND revision = ?").bind(expectedId, existing.revision),
     ...chunkInserts(existing.revision + 1, input.chunks),
-    env.SYNC_DB.prepare("DELETE FROM overload_sync_history WHERE sync_id = ? AND revision NOT IN (SELECT revision FROM overload_sync_history WHERE sync_id = ? ORDER BY revision DESC LIMIT 20)").bind(expectedId, expectedId),
-    env.SYNC_DB.prepare("DELETE FROM overload_sync_history_chunks WHERE sync_id = ? AND revision NOT IN (SELECT revision FROM overload_sync_history WHERE sync_id = ?)").bind(expectedId, expectedId)
+    env.ENCRYPTED_SYNC_DB.prepare("DELETE FROM overload_sync_history WHERE sync_id = ? AND revision NOT IN (SELECT revision FROM overload_sync_history WHERE sync_id = ? ORDER BY revision DESC LIMIT 20)").bind(expectedId, expectedId),
+    env.ENCRYPTED_SYNC_DB.prepare("DELETE FROM overload_sync_history_chunks WHERE sync_id = ? AND revision NOT IN (SELECT revision FROM overload_sync_history WHERE sync_id = ?)").bind(expectedId, expectedId)
   ]);
   if (!results?.[2]?.meta?.changes) return json({ error: "A newer cloud version exists. Refresh before uploading." }, 409, cors);
   return json({ revision: existing.revision + 1, updatedAt: now }, 200, cors);
