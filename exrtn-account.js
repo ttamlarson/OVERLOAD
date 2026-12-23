@@ -94,8 +94,30 @@
     try{const selectedPlan=String(button.getAttribute('data-checkout')||'').trim().toLowerCase();if(!['monthly','annual'].includes(selectedPlan))throw new Error('The selected plan could not be identified. Please refresh and try again.');const result=await apiCall('/v1/billing/checkout',{plan:selectedPlan});if(!result.url||!result.url.startsWith('https://checkout.stripe.com/'))throw new Error('Checkout link could not be verified.');location.assign(result.url);}
     catch(e){message(e.message);button.disabled=false}
   }));
+  let accessRefreshPromise=null;
+  async function getValidAccessToken(){
+    if(!session?.access_token)return null;
+    const tokenExpiry=()=>{
+      const explicit=Number(session?.expires_at||0);
+      if(explicit>0)return explicit;
+      try{const part=String(session.access_token).split('.')[1];if(!part)return 0;const claims=JSON.parse(atob(part.replace(/-/g,'+').replace(/_/g,'/')));return Number(claims.exp)||0;}catch{return 0;}
+    };
+    if(tokenExpiry()>Math.floor(Date.now()/1000)+60)return session.access_token;
+    if(!session.refresh_token)return null;
+    if(!accessRefreshPromise){
+      accessRefreshPromise=(async()=>{
+        const refreshed=await auth('token?grant_type=refresh_token',{refresh_token:session.refresh_token});
+        if(!refreshed?.access_token)throw new Error('Your EXRTN session has expired. Please sign in again.');
+        saveSession({...session,...refreshed});
+        return session.access_token;
+      })().finally(()=>{accessRefreshPromise=null;});
+    }
+    try{return await accessRefreshPromise;}catch(error){throw new Error('Your EXRTN sign-in needs refreshing. Please sign out and sign in again.');}
+  }
   window.EXRTN_ACCOUNT=Object.freeze({
     getAccessToken:()=>session?.access_token||null,
+    getValidAccessToken,
+
     getSubscription:()=>subscription,
     refreshSubscription:refresh,
     isPaid:()=>Boolean(subscription?.isOwner===true||subscription&&['active','trialing'].includes(subscription.status))
