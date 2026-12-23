@@ -10,7 +10,7 @@ See [docs/PLATFORM_ROADMAP.md](docs/PLATFORM_ROADMAP.md) for the product deliver
 
 ## Coaching and workout intelligence (5.14.5)
 
-The Coach workspace combines recent recovery check-ins, rolling workout frequency and same-day nutrition logs into transparent suggestions. The Training workspace includes a Workout Load Map with front/back muscle views for the current session or rolling seven-day completed/logged sets. Exercise-to-muscle estimates are transparent and deterministic; unknown exercises remain unmapped rather than guessed. These features are training aids, not medical assessments. Engines are isolated in `coach-engine.js` and `muscle-map.js` and covered by Node tests. The Coach screen includes an optional AI review panel. It previews the compact weekly summary, excludes stale/future recovery check-ins, requires fresh consent for each request, validates structured AI output and displays the data-used context. The browser client sends no raw food entries, recovery notes or measurements. The endpoint remains blank and the Worker in `workers/ai-coach/` remains disabled until the Cloudflare Access application, per-user rate limiting, exact-host CSP allow-list and server-side provider secret are configured.
+The Coach workspace combines recent recovery check-ins, rolling workout frequency and same-day nutrition logs into transparent suggestions. The Training workspace includes a Workout Load Map with front/back muscle views for the current session or rolling seven-day completed/logged sets. Exercise-to-muscle estimates are transparent and deterministic; unknown exercises remain unmapped rather than guessed. These features are training aids, not medical assessments. Engines are isolated in `coach-engine.js` and `muscle-map.js` and covered by Node tests. The Coach screen includes an optional AI review panel. It previews the compact weekly summary, excludes stale/future recovery check-ins, requires fresh consent for each request, validates structured AI output and displays the data-used context. The browser client sends no raw food entries, recovery notes or measurements. The production endpoint is connected to the EXRTN Worker. It uses Cloudflare Workers AI, verified Supabase account tokens, explicit per-request consent, an exact `https://exrtn.com` origin check and hashed-IP D1 rate limiting. AI coaching requires an active subscription or the verified lifetime-owner entitlement; no external AI provider key is required.
 
 ## Deploy to GitHub Pages
 
@@ -39,6 +39,6 @@ The app keeps its existing local storage key and data model, and now adds option
 - `ai-coach-client.js` — consent-gated, minimized AI review client
 - `apple-touch-icon.png` — iPhone Home Screen icon
 - `overload-mark.svg` — PWA/browser icon
-- `workers/ai-coach/` — disabled-by-default, privacy-first AI coaching Worker and tests
+- `workers/ai-coach/` — privacy-first AI coaching Worker source and tests
 - `.github/workflows/deploy-pages.yml` — GitHub Pages deployment workflow
 
