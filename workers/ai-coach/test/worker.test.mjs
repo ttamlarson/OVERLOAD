@@ -156,7 +156,7 @@ test("encrypted sync preflight allows only the configured application origin", a
     method: "OPTIONS", headers: { Origin: "https://exrtn.com" }
   }), { EXRTN_ALLOWED_ORIGIN: "https://exrtn.com", ENCRYPTED_SYNC_DB: {} });
   assert.equal(response.status, 204);
-  assert.equal(response.headers.get("access-control-allow-origin"), "https://ttamlarson.github.io");
+  assert.equal(response.headers.get("access-control-allow-origin"), "https://exrtn.com");
   assert.match(response.headers.get("access-control-allow-headers"), /authorization/i);
 });
 
