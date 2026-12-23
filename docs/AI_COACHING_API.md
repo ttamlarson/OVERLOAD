@@ -17,7 +17,7 @@ The deterministic browser coaching engine remains the offline baseline. Producti
 - The D1 table `exrtn_ai_rate_limits` stores a short-lived hash of the client IP and minute bucket; raw IP addresses are not stored in this table.
 - Requests require an exact `EXRTN_ALLOWED_ORIGIN` match and are capped at 12 KB.
 - `AI_ENABLED` is true on the production Worker; new or staging deployments should default it to false until their bindings and privacy controls are configured.
-- Only four bounded task types are accepted. The Worker builds a task-specific allow-listed context and drops unknown fields, free-form notes and raw food records.
+- Only six bounded task types are accepted. The Worker builds a task-specific allow-listed context and drops unknown fields, free-form notes and raw food records.
 - Explicit `consent: true` is required on every request. The client must show what data will be sent before asking for consent.
 - Model output is parsed and validated; malformed output is rejected. Suggestions never write back into the user's programme or records.
 - Provider errors and timeouts fail closed; no deterministic data is modified.
