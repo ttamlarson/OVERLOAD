@@ -1,9 +1,10 @@
 {
   "app": "EXERTION",
-  "version": "5.20.12",
+  "version": "5.20.13",
   "releaseDate": "2026-12-23",
-  "notes": "Production activation of encrypted cloud sync and AI coaching.",
+  "notes": "Refresh AI coaching endpoint configuration and invalidate stale PWA assets.",
   "releaseNotes": [
+    "Forced a fresh PWA shell and AI coaching client so installed devices load the configured production AI endpoint.",
     "Enabled production encrypted cloud sync using a dedicated D1 database; AES-GCM encryption and recovery-key derivation remain on the device.",
     "Connected consent-based AI coaching to Cloudflare Workers AI with verified account authentication, lifetime-owner access and hashed-IP rate limiting.",
     "Enabled recovery-key entry on a second device and restored cloud-sync controls after production migration.",
