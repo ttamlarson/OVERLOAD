@@ -755,18 +755,18 @@ input,select,textarea{max-width:100%;font-size:16px}
  </details>
  </div>
  <div class="card"><h3>Encrypted cloud sync</h3>
- <p>EXERTION encrypts your complete training and nutrition backup on this device before sending it to Cloudflare. Your recovery key is never stored in the cloud. Use the same key to pair your other devices.</p>
- <div class="field"><label for="syncRecoveryKeyInput">Private recovery key</label><input id="syncRecoveryKeyInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Generate a key or enter one from another device"></div>
+ <p>Cloud sync is temporarily unavailable while the EXRTN service is migrated to its production account and billing system. Do not enable or connect cloud sync at this time. Existing cloud copies are not being deleted.</p>
+ <div class="field"><label for="syncRecoveryKeyInput">Previously saved recovery key</label><input id="syncRecoveryKeyInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Existing recovery key" readonly></div>
  <div class="row" style="margin-top:10px">
-  <button class="btn" id="syncEnable">Generate key & enable sync</button>
-  <button class="btn secondary" id="syncConnect">Connect this device</button>
-  <button class="btn secondary" id="syncNow">Sync now</button>
-  <button class="btn secondary" id="syncCopyKey">Copy recovery key</button>
-  <button class="btn secondary" id="syncRestore">Restore cloud backup</button>
+  <button class="btn" id="syncEnable" disabled>Cloud sync unavailable</button>
+  <button class="btn secondary" id="syncConnect" disabled>Connect unavailable</button>
+  <button class="btn secondary" id="syncNow" disabled>Sync unavailable</button>
+  <button class="btn secondary" id="syncCopyKey">Copy saved recovery key</button>
+  <button class="btn secondary" id="syncRestore" disabled>Cloud restore unavailable</button>
   <button class="btn secondary" id="syncLocalRestore">Recover local snapshot</button>
  </div>
- <div class="notice" id="syncStatus" role="status" aria-live="polite">Encrypted sync is off. Generate a recovery key to enable it. Keep that key somewhere private; it is required to recover your records on another device.</div>
- <p class="small">The server stores encrypted backup blobs only. Each update is revision-checked to prevent silent overwrites, and up to 20 previous cloud versions are retained. Losing your recovery key means the cloud backup cannot be decrypted.</p>
+ <div class="notice" id="syncStatus" role="status" aria-live="polite">Cloud sync is paused. Your records remain on this device. Use Backup & restore to export a separate JSON copy, or recover a local snapshot below.</div>
+ <p class="small">Local records and local recovery snapshots remain available. Your saved recovery key is retained on this device; do not discard it if you have an older cloud backup.</p>
 </div>
  <div class="card"><h3>Backup & restore</h3>
  <p>Export a portable JSON backup and keep a separate copy in iCloud, Google Drive, or another secure location.</p>
@@ -2094,7 +2094,9 @@ let encryptedSyncTimer=null,encryptedSyncBusy=false;
 function syncStatus(message){const el=$('syncStatus');if(el)el.textContent=message}
 function saveSyncMetadata(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(error){console.warn('EXERTION sync metadata could not be saved',error)}}
 function hasMeaningfulLocalData(){return ['workouts','foods','measurements','recoveries','routines','cardio'].some(key=>Array.isArray(state[key])&&state[key].length>0)}
+const ENCRYPTED_CLOUD_SYNC_AVAILABLE=false;
 function scheduleEncryptedSync(){
+ if(!ENCRYPTED_CLOUD_SYNC_AVAILABLE)return;
  if(encryptedSyncTimer)clearTimeout(encryptedSyncTimer);
  encryptedSyncTimer=setTimeout(()=>syncNow('auto').catch(error=>syncStatus(error.message||'Automatic sync failed.')),1400);
 }
@@ -2117,6 +2119,7 @@ async function restoreEncryptedCloud(phrase,remote){
  syncStatus('Cloud backup restored and verified. Local records are now up to date.');
 }
 async function syncNow(mode='manual'){
+ if(!ENCRYPTED_CLOUD_SYNC_AVAILABLE){syncStatus('Cloud sync is temporarily unavailable. Your local records have not been changed.');return}
  if(encryptedSyncBusy)return;
  const phrase=state.settings?.syncRecoveryKey;
  if(!state.settings?.syncEnabled||!phrase){syncStatus('Encrypted sync is not enabled on this device.');return}
@@ -2210,6 +2213,11 @@ $('syncCopyKey').onclick=async()=>{
  catch(error){$('syncRecoveryKeyInput').value=phrase;$('syncRecoveryKeyInput').focus();$('syncRecoveryKeyInput').select();syncStatus('Clipboard access is unavailable. Select and copy the recovery key from the field.')}
 };
 function syncOnStartup(){
+ if(!ENCRYPTED_CLOUD_SYNC_AVAILABLE){
+  if(state.settings?.syncRecoveryKey)$('syncRecoveryKeyInput').value=state.settings.syncRecoveryKey;
+  syncStatus('Cloud sync is paused during the EXRTN service migration. Local records and recovery snapshots remain available; existing cloud copies are untouched.');
+  return;
+ }
  if(!state.settings?.syncEnabled||!state.settings?.syncRecoveryKey){syncStatus('Encrypted sync is off. Generate a recovery key to enable it.');return}
  $('syncRecoveryKeyInput').value=state.settings.syncRecoveryKey;
  syncNow('auto').catch(()=>{});
