@@ -8,7 +8,7 @@ The Coach also supports consent-based programme generation. It sends only the se
 The PWA now includes an optional Coach-screen AI review panel. It previews the exact compact summary snapshot, requires a fresh per-request consent checkbox after each preview, sends only the allow-listed weekly-review fields, uses a strict GitHub Pages origin allow-list and an IP-keyed Cloudflare rate limit, and renders returned model text as escaped text. The Worker enforces the request-size limit while streaming the body rather than buffering an oversized body first. The endpoint metadata points to the Worker hostname. The Worker uses exact-origin checks and per-IP rate limiting rather than Cloudflare Access browser cookies. The panel remains local-only and reports that it is disconnected in the meantime.
 
 
-The deterministic browser coaching engine remains the offline baseline. This Worker is the server-side AI adapter foundation. It is deliberately disabled by default and will not call an AI provider until the operator configures authentication, rate limiting, origin allow-listing and server-side credentials.
+The deterministic browser coaching engine remains the offline baseline. Production AI requests use Cloudflare Workers AI through the `AI` binding, verified Supabase account tokens, an exact EXRTN origin allow-list and a hashed-IP D1 rate limit. No external provider API key is required.
 
 ## Security boundary
 
@@ -63,12 +63,12 @@ Success returns a concise structured result with a title, summary, suggestions, 
 
 ## Deployment configuration
 
-1. Create a dedicated Cloudflare Worker from `workers/ai-coach/wrangler.toml.example`.
-2. Configure Worker variables: `AI_ENABLED=false`, `AI_MODEL`, `AI_API_BASE_URL`, `OVERLOAD_ALLOWED_ORIGIN`, `CF_ACCESS_TEAM_DOMAIN` and `CF_ACCESS_AUD`.
-3. Add `AI_API_KEY` as a Worker secret. Never commit it.
+1. Bind Cloudflare Workers AI as `AI` on the existing EXRTN production Worker.
+2. Configure `AI_ENABLED=true`, `AI_MODEL=@cf/meta/llama-3.1-8b-instruct` and `EXRTN_ALLOWED_ORIGIN=https://exrtn.com`.
+3. Keep `SYNC_DB` bound to the EXRTN billing database and provision `exrtn_ai_rate_limits` for hashed-IP rate limiting. No AI provider secret is needed.
 4. Set the exact Worker URL in the PWA `meta[name="overload-ai-endpoint"]` value and add that exact HTTPS hostname to the `connect-src` directive in the PWA Content Security Policy. Do not use a broad wildcard. Keep the endpoint metadata blank until both changes are reviewed.
 5. Do not put the GitHub Pages-hosted PWA behind a cross-site Access-cookie requirement. The public AI endpoint is protected by exact-origin checks, per-IP rate limiting, bounded task schemas and consent.
-6. Add a Cloudflare Rate Limiting binding named `AI_RATE_LIMITER`; choose conservative per-user limits and a low daily spend cap at the provider.
+6. Keep the AI request cap at 10 requests per IP per minute and monitor Workers AI usage in Cloudflare.
 7. Run tests, verify Access rejection, origin rejection, rate limiting and provider failure, then test with non-sensitive synthetic data.
 8. Keep `AI_ENABLED=false` until the PWA consent UI and privacy notice are released and reviewed.
 
