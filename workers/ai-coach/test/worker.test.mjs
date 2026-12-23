@@ -147,14 +147,14 @@ test("marks supplied context as untrusted data in the model instruction", () => 
 test("encrypted sync rejects origins outside the explicit allow-list", async () => {
   const response = await handleSyncRequest(new Request("https://worker.example/v1/sync", {
     method: "POST", headers: { Origin: "https://evil.example", Authorization: "Bearer " + "a".repeat(64) }, body: "{}"
-  }), { OVERLOAD_ALLOWED_ORIGIN: "https://ttamlarson.github.io", SYNC_DB: {} });
+  }), { EXRTN_ALLOWED_ORIGIN: "https://exrtn.com", ENCRYPTED_SYNC_DB: {} });
   assert.equal(response.status, 403);
 });
 
 test("encrypted sync preflight allows only the configured application origin", async () => {
   const response = await handleSyncRequest(new Request("https://worker.example/v1/sync", {
-    method: "OPTIONS", headers: { Origin: "https://ttamlarson.github.io" }
-  }), { OVERLOAD_ALLOWED_ORIGIN: "https://ttamlarson.github.io", SYNC_DB: {} });
+    method: "OPTIONS", headers: { Origin: "https://exrtn.com" }
+  }), { EXRTN_ALLOWED_ORIGIN: "https://exrtn.com", ENCRYPTED_SYNC_DB: {} });
   assert.equal(response.status, 204);
   assert.equal(response.headers.get("access-control-allow-origin"), "https://ttamlarson.github.io");
   assert.match(response.headers.get("access-control-allow-headers"), /authorization/i);
@@ -162,7 +162,7 @@ test("encrypted sync preflight allows only the configured application origin", a
 
 test("encrypted sync requires a valid derived credential", async () => {
   const response = await handleSyncRequest(new Request("https://worker.example/v1/sync", {
-    method: "POST", headers: { Origin: "https://ttamlarson.github.io", "content-type": "application/json" }, body: JSON.stringify({ action: "get", syncId: "a".repeat(64) })
-  }), { OVERLOAD_ALLOWED_ORIGIN: "https://ttamlarson.github.io", SYNC_DB: {} });
+    method: "POST", headers: { Origin: "https://exrtn.com", "content-type": "application/json" }, body: JSON.stringify({ action: "get", syncId: "a".repeat(64) })
+  }), { EXRTN_ALLOWED_ORIGIN: "https://exrtn.com", ENCRYPTED_SYNC_DB: {} });
   assert.equal(response.status, 401);
 });
