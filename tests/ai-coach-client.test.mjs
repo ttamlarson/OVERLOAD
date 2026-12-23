@@ -6,7 +6,7 @@ import vm from 'node:vm';
 const source = fs.readFileSync('ai-coach-client.js', 'utf8');
 const meta = { content: '' };
 const sandbox = {
-  window: {},
+  window: { EXRTN_ACCOUNT: { getValidAccessToken: async () => 'test-access-token' } },
   document: { querySelector: selector => selector === 'meta[name="overload-ai-endpoint"]' ? meta : null },
   URL,
   fetch: async () => { throw new Error('network should not be called'); }
@@ -60,7 +60,7 @@ test('requires HTTPS and uses Access session credentials after consent', async (
   assert.equal(request.options.credentials, 'include');
   assert.equal(request.options.cache, 'no-store');
   assert.equal(request.options.referrerPolicy, 'no-referrer');
-  assert.equal(request.options.headers.authorization, undefined);
+  assert.equal(request.options.headers.authorization, 'Bearer test-access-token');
   assert.equal(JSON.parse(request.options.body).consent, true);
 });
 
