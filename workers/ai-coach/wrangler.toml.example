@@ -1,10 +1,17 @@
-name = "overload-ai-coach"
+name = "exrtn-ai-coach"
 main = "src/index.mjs"
 compatibility_date = "2026-11-24"
 
 [vars]
 AI_ENABLED = "false"
-AI_API_BASE_URL = "https://api.openai.com/v1/chat/completions"
-# Set AI_MODEL, OVERLOAD_ALLOWED_ORIGIN, CF_ACCESS_TEAM_DOMAIN and CF_ACCESS_AUD
-# as non-secret Worker variables. Add AI_API_KEY as a Worker secret.
-# Configure the AI_RATE_LIMITER binding in the Cloudflare dashboard before enabling.
+AI_MODEL = "@cf/meta/llama-3.1-8b-instruct"
+EXRTN_ALLOWED_ORIGIN = "https://exrtn.com"
+SUPABASE_URL = "https://myrxcuiojypesynaukir.supabase.co"
+
+[ai]
+binding = "AI"
+
+# This Worker also requires:
+# - SYNC_DB: EXRTN billing D1 database (subscriptions and hashed-IP rate limits)
+# - ENCRYPTED_SYNC_DB: dedicated encrypted-sync D1 database
+# Keep these databases separate. Never point ENCRYPTED_SYNC_DB at the billing database.
