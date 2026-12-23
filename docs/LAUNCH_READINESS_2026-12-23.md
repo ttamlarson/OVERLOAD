@@ -33,3 +33,24 @@ This is an internal release record, not a customer-facing promise that every lau
 ## Release recommendation
 
 The code release is deployed and automated checks pass. Treat the product as a controlled technical preview until the account-deletion path, customer support contact, final legal disclosures, custom-domain smoke test and production billing event verification are complete. Do not advertise that all commercial launch requirements are satisfied.
+
+
+## Follow-up technical audit — 23 December 2026
+
+- Confirmed the deployed production billing Worker has the production Stripe secret bindings, production D1 binding, Supabase URL, and the agreed A$9.99 monthly / A$69.99 annual price IDs. Secret values were not read.
+- Confirmed both custom domains remain active and the Pages project production branch is `exrtn-preview`.
+- Confirmed the production billing Worker implements authenticated subscription status, checkout, billing portal, cancellation scheduling, signed webhook verification and D1 event idempotency. This does not replace a real production webhook observation.
+- Confirmed no Supabase Edge Functions are currently deployed for this project and the EXRTN account client has no account deletion workflow. The current encrypted-sync storage uses a separate legacy Worker/D1 identity that is not linked to the Supabase user ID. A safe all-data deletion flow cannot be completed until sync ownership and retention are redesigned; no partial deletion was deployed.
+- Found the EXRTN app's encrypted-sync client resolves to the same-origin `/v1/sync` route when the AI endpoint metadata is blank. The legacy sync Worker is configured for the old OVERLOAD domain and legacy billing API. It is therefore not an EXRTN production-ready endpoint.
+- Mitigation committed in `d81ea64047eb5513959dabac2753ed86ff9688ad`: cloud sync activation/connect/restore controls are paused, existing recovery keys are preserved, local snapshot recovery remains available, and no remote cloud copies are deleted.
+- Release bumped to **5.20.11** to ensure installed PWAs can receive the safety change. Version metadata, update manager, feedback client, service worker cache name and cache-busted HTML assets were updated together.
+- Supabase security scan reports no critical issues. It still reports leaked-password protection disabled. The Supabase organization is on the Free tier; the feature is documented as Pro-and-above, so enabling it would require a plan change. No upgrade was made.
+- GitHub validation for the sync safety change completed successfully before the version bump. The 5.20.11 release validation and deployment must be checked against the final version-bump commit before treating that release as validated.
+
+## Additional remaining launch gates
+
+1. Complete the migration of encrypted sync to an EXRTN-specific Worker that checks the current Supabase/Stripe entitlement model, and add account-linked ownership so deletion can remove associated ciphertext safely.
+2. Implement a privileged, authenticated account deletion operation that cancels or resolves paid subscriptions, removes Supabase Auth identity, removes billing metadata and deletes linked encrypted data in a coordinated and auditable sequence.
+3. Decide whether to upgrade Supabase to Pro for leaked-password protection; no upgrade is assumed or authorised.
+4. Publish reviewed privacy, terms, refunds and support details only after the operator contact information and actual retention/overseas-processing disclosures are supplied and verified.
+5. Complete the fresh physical-device smoke test and import the owner's backup on the owner's device. This cannot be performed remotely.
