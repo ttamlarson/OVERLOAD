@@ -42,6 +42,10 @@ test("rejects malformed model output and normalises valid output", () => {
   assert.equal(validateModelResponse({ title: "bad" }), null);
   const valid = validateModelResponse({ title: "Review", summary: "Good consistency", suggestions: ["Progress slowly", 12], dataUsed: ["3 sessions"], limitations: [] });
   assert.equal(valid.suggestions.length, 1);
+  const modelStringLists = validateModelResponse({ title: "Review", summary: "Good", suggestions: "Progress gradually", dataUsed: "3 sessions", limitations: "Limited data" });
+  assert.deepEqual(modelStringLists.suggestions, ["Progress gradually"]);
+  assert.deepEqual(modelStringLists.dataUsed, ["3 sessions"]);
+  assert.deepEqual(modelStringLists.limitations, ["Limited data"]);
   assert.match(valid.disclaimer, /not medical advice/);
 });
 
