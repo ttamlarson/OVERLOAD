@@ -1,31 +1,10 @@
 {
   "app": "EXERTION",
-  "version": "5.20.13",
+  "version": "5.20.14",
   "releaseDate": "2026-12-23",
   "notes": "Refresh AI coaching endpoint configuration and invalidate stale PWA assets.",
   "releaseNotes": [
-    "Forced a fresh PWA shell and AI coaching client so installed devices load the configured production AI endpoint.",
-    "Enabled production encrypted cloud sync using a dedicated D1 database; AES-GCM encryption and recovery-key derivation remain on the device.",
-    "Connected consent-based AI coaching to Cloudflare Workers AI with verified account authentication, lifetime-owner access and hashed-IP rate limiting.",
-    "Enabled recovery-key entry on a second device and restored cloud-sync controls after production migration.",
-    "Fixed weekly AI review to include the verified EXRTN account token.",
-    "Added an EXRTN Challenges tab and flagship 75 HARD daily tracker",
-    "Replaced the EXRTN mark with the approved red and white interlocking symbol",
-    "Added locally saved challenge progress, daily checklist, 75-day counter and restart/archive handling",
-    "Preserved existing workout, nutrition, recovery and progress records",
-    "Bumped service-worker and app version metadata to 5.18.0",
-    "Added a matching trophy line icon to the Challenges navigation tab",
-    "Bumped service-worker and app version metadata to 5.19.0",
-    "Added secure server-verified lifetime owner entitlement and owner billing bypass",
-    "Displays lifetime owner access in the account panel and hides paid subscription actions",
-    "Fixed iOS Home Screen icon to use the EXRTN 180px PNG touch icon; aligned 192px and 512px PWA icons and refreshed install metadata.",
-    "Adapted the EXRTN app icon into the red-and-white angular EX mark and refreshed the PWA icon cache.",
-    "Fixed Content Security Policy to allow the production billing Worker, restoring owner entitlement verification on exrtn.com.",
-    "Added dedicated 180px Apple touch icon and 192px/512px PWA PNG icons generated from the EXRTN brand mark; refreshed install metadata and service-worker cache.",
-    "Changed Apple touch icon to a new immutable PNG filename and pinned PWA start URL/scope to https://exrtn.com/ to prevent www-origin installation and stale iOS icon reuse.",
-    "Canonicalized www.exrtn.com to exrtn.com and generated a fresh versioned Apple touch icon and PWA icon set.",
-    "Moved AI and camera permissions into Settings, removed the local-storage notice from Home, and personalised the signed-in account greeting.",
-    "Disabled staging AI endpoint in production app metadata and removed staging Worker from production CSP."
+    "Refreshes expired EXRTN account sessions before AI coaching requests."
   ],
   "updatedAt": "2026-12-23T01:00:00+08:00",
   "changelog": [
