@@ -1,5 +1,5 @@
-/* EXRTN service worker — v5.20.10. */
-const CACHE_NAME = "overload-shell-5.20.10";
+/* EXRTN service worker — v5.20.11. */
+const CACHE_NAME = "overload-shell-5.20.11";
 const CACHE_PREFIX = "overload-shell-";
 const CORE = ["./","./index.html","./coach-engine.js","./muscle-map.js","./personal-records.js","./programme-templates.js","./backup-validation.js","./sync-client.js","./ai-coach-client.js","./commercial-demo.js","./exrtn-config.js","./exrtn-account.js","./update.js","./beta-feedback.js","./version.json","./manifest.webmanifest" ,"./exrtn-mark.svg","./apple-touch-icon-5208.png","./icon-192-5208.png","./icon-512-5208.png"];
 self.addEventListener("install", event => {
