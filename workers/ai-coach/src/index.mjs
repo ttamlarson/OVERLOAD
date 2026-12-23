@@ -108,7 +108,13 @@ export function buildMessages(request) {
   ];
 }
 
+function normaliseModelShape(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return value;
+  const list = item => Array.isArray(item) ? item : typeof item === "string" && item.trim() ? [item.trim()] : [];
+  return { ...value, suggestions: list(value.suggestions), dataUsed: list(value.dataUsed), limitations: list(value.limitations) };
+}
 export function validateModelResponse(value, requireProgramme = false) {
+  value = normaliseModelShape(value);
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   if (typeof value.title !== "string" || typeof value.summary !== "string" || !Array.isArray(value.suggestions) || !Array.isArray(value.dataUsed) || !Array.isArray(value.limitations)) return null;
   if (requireProgramme) {
@@ -249,7 +255,11 @@ export async function handleRequest(request, env) {
     const modelResponse = payload?.response ?? payload?.choices?.[0]?.message?.content;
     let parsed;
     try {
-      const decoded = typeof modelResponse === "string" ? JSON.parse(modelResponse) : modelResponse;
+      let decoded = modelResponse;
+      if (typeof decoded === "string") decoded = JSON.parse(decoded);
+      if (decoded && typeof decoded === "object" && typeof decoded.response === "string") {
+        try { decoded = JSON.parse(decoded.response); } catch {}
+      }
       parsed = validateModelResponse(decoded, safe.task === "programme_generation");
       if (parsed && safe.task === "programme_generation" && parsed.programme.days.length !== safe.context.daysPerWeek) parsed = null;
     } catch { parsed = null; }
