@@ -149,7 +149,7 @@
       credentials: 'include',
       cache: 'no-store',
       referrerPolicy: 'no-referrer',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', ...(window.EXRTN_ACCOUNT?.getAccessToken() ? { authorization: 'Bearer ' + window.EXRTN_ACCOUNT.getAccessToken() } : {}) },
       body: JSON.stringify({ task: 'weekly_review', consent: true, context })
     });
     let payload = {};
