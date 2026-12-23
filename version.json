@@ -1,9 +1,10 @@
 {
   "app": "EXERTION",
-  "version": "5.20.10",
-  "releaseDate": "2026-12-22",
-  "notes": "Production launch hardening: disable staging AI endpoint.",
+  "version": "5.20.11",
+  "releaseDate": "2026-12-23",
+  "notes": "Launch hardening: pause unavailable encrypted cloud sync while retaining local recovery.",
   "releaseNotes": [
+    "Paused encrypted cloud sync because its current Worker and billing integration are not configured for the EXRTN production domain; retained local snapshots and recovery tools.",
     "Added an EXRTN Challenges tab and flagship 75 HARD daily tracker",
     "Replaced the EXRTN mark with the approved red and white interlocking symbol",
     "Added locally saved challenge progress, daily checklist, 75-day counter and restart/archive handling",
@@ -22,7 +23,7 @@
     "Moved AI and camera permissions into Settings, removed the local-storage notice from Home, and personalised the signed-in account greeting.",
     "Disabled staging AI endpoint in production app metadata and removed staging Worker from production CSP."
   ],
-  "updatedAt": "2026-12-22T11:14:57.337Z",
+  "updatedAt": "2026-12-23T01:19:37.113Z",
   "changelog": [
     "Fixed legacy Apex Protocol backup import and safe tracking merge."
   ]
