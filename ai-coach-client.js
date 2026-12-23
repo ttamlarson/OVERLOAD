@@ -136,7 +136,7 @@
     if (parsed.protocol !== 'https:') throw new Error('AI coaching requires a secure HTTPS endpoint.');
     const response = await fetchImpl(url, {
       method: 'POST', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer',
-      headers: { 'content-type': 'application/json', ...(window.EXRTN_ACCOUNT?.getAccessToken() ? { authorization: 'Bearer ' + window.EXRTN_ACCOUNT.getAccessToken() } : {}) },
+      headers: { 'content-type': 'application/json', ...(await authHeaders()) },
       body: JSON.stringify({ task: 'coach_chat', consent: true, context: { question: prompt, trainingSummary: context || {} } })
     });
     let payload = {};
@@ -158,7 +158,7 @@
       credentials: 'include',
       cache: 'no-store',
       referrerPolicy: 'no-referrer',
-      headers: { 'content-type': 'application/json', ...(window.EXRTN_ACCOUNT?.getAccessToken() ? { authorization: 'Bearer ' + window.EXRTN_ACCOUNT.getAccessToken() } : {}) },
+      headers: { 'content-type': 'application/json', ...(await authHeaders()) },
       body: JSON.stringify({ task: 'weekly_review', consent: true, context })
     });
     let payload = {};
