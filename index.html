@@ -5,10 +5,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<meta name="overload-ai-endpoint" content="">
-<link rel="manifest" href="/manifest.webmanifest?v=5.20.11">
-<link rel="icon" href="/exrtn-mark.svg?v=5.20.11" type="image/svg+xml">
-<link rel="apple-touch-icon" sizes="180x180" href="https://exrtn.com/apple-touch-icon-5208.png?v=5.20.11">
+<meta name="overload-ai-endpoint" content="https://exrtn-billing-production.ttamlarson.workers.dev/v1/coach">
+<link rel="manifest" href="/manifest.webmanifest?v=5.20.12">
+<link rel="icon" href="/exrtn-mark.svg?v=5.20.12" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="https://exrtn.com/apple-touch-icon-5208.png?v=5.20.12">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="EXRTN">
 <link rel="canonical" href="https://exrtn.com/">
@@ -755,17 +755,17 @@ input,select,textarea{max-width:100%;font-size:16px}
  </details>
  </div>
  <div class="card"><h3>Encrypted cloud sync</h3>
- <p>Cloud sync is temporarily unavailable while the EXRTN service is migrated to its production account and billing system. Do not enable or connect cloud sync at this time. Existing cloud copies are not being deleted.</p>
- <div class="field"><label for="syncRecoveryKeyInput">Previously saved recovery key</label><input id="syncRecoveryKeyInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Existing recovery key" readonly></div>
+ <p>Cloud sync encrypts your backup on this device before it is sent. Your recovery key is required to restore your data on another device. Keep a separate copy of the key.</p>
+ <div class="field"><label for="syncRecoveryKeyInput">Previously saved recovery key</label><input id="syncRecoveryKeyInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste recovery key from your other device"></div>
  <div class="row" style="margin-top:10px">
-  <button class="btn" id="syncEnable" disabled>Cloud sync unavailable</button>
-  <button class="btn secondary" id="syncConnect" disabled>Connect unavailable</button>
-  <button class="btn secondary" id="syncNow" disabled>Sync unavailable</button>
+  <button class="btn" id="syncEnable">Enable encrypted sync</button>
+  <button class="btn secondary" id="syncConnect">Connect recovery key</button>
+  <button class="btn secondary" id="syncNow">Sync now</button>
   <button class="btn secondary" id="syncCopyKey">Copy saved recovery key</button>
-  <button class="btn secondary" id="syncRestore" disabled>Cloud restore unavailable</button>
+  <button class="btn secondary" id="syncRestore">Restore cloud backup</button>
   <button class="btn secondary" id="syncLocalRestore">Recover local snapshot</button>
  </div>
- <div class="notice" id="syncStatus" role="status" aria-live="polite">Cloud sync is paused. Your records remain on this device. Use Backup & restore to export a separate JSON copy, or recover a local snapshot below.</div>
+ <div class="notice" id="syncStatus" role="status" aria-live="polite">Encrypted cloud sync is available. Your data is encrypted on this device before upload. Keep your recovery key safe; it cannot be recovered by EXRTN.</div>
  <p class="small">Local records and local recovery snapshots remain available. Your saved recovery key is retained on this device; do not discard it if you have an older cloud backup.</p>
 </div>
  <div class="card"><h3>Backup & restore</h3>
@@ -795,13 +795,13 @@ input,select,textarea{max-width:100%;font-size:16px}
 <div id="toast" class="hidden" role="status"></div>
 
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-<script src="./muscle-map.js?v=5.20.11"></script>
+<script src="./muscle-map.js?v=5.20.12"></script>
 <script src="./coach-engine.js"></script>
-<script src="./personal-records.js?v=5.20.11"></script>
-<script src="./programme-templates.js?v=5.20.11"></script>
-<script src="./backup-validation.js?v=5.20.11"></script>
-<script src="./sync-client.js?v=5.20.11"></script>
-<script src="./ai-coach-client.js?v=5.20.11"></script>
+<script src="./personal-records.js?v=5.20.12"></script>
+<script src="./programme-templates.js?v=5.20.12"></script>
+<script src="./backup-validation.js?v=5.20.12"></script>
+<script src="./sync-client.js?v=5.20.12"></script>
+<script src="./ai-coach-client.js?v=5.20.12"></script>
 <script>
 (() => {
 'use strict';
@@ -2094,7 +2094,7 @@ let encryptedSyncTimer=null,encryptedSyncBusy=false;
 function syncStatus(message){const el=$('syncStatus');if(el)el.textContent=message}
 function saveSyncMetadata(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(error){console.warn('EXERTION sync metadata could not be saved',error)}}
 function hasMeaningfulLocalData(){return ['workouts','foods','measurements','recoveries','routines','cardio'].some(key=>Array.isArray(state[key])&&state[key].length>0)}
-const ENCRYPTED_CLOUD_SYNC_AVAILABLE=false;
+const ENCRYPTED_CLOUD_SYNC_AVAILABLE=true;
 function scheduleEncryptedSync(){
  if(!ENCRYPTED_CLOUD_SYNC_AVAILABLE)return;
  if(encryptedSyncTimer)clearTimeout(encryptedSyncTimer);
@@ -2215,7 +2215,7 @@ $('syncCopyKey').onclick=async()=>{
 function syncOnStartup(){
  if(!ENCRYPTED_CLOUD_SYNC_AVAILABLE){
   if(state.settings?.syncRecoveryKey)$('syncRecoveryKeyInput').value=state.settings.syncRecoveryKey;
-  syncStatus('Cloud sync is paused during the EXRTN service migration. Local records and recovery snapshots remain available; existing cloud copies are untouched.');
+  syncStatus('Encrypted cloud sync is ready. Your local records and recovery snapshots remain available.');
   return;
  }
  if(!state.settings?.syncEnabled||!state.settings?.syncRecoveryKey){syncStatus('Encrypted sync is off. Generate a recovery key to enable it.');return}
@@ -2417,7 +2417,7 @@ setTimeout(syncOnStartup,1200);
 </script>
 <script src="./exrtn-config.js"></script>
 <script src="./exrtn-account.js"></script>
-<script src="./beta-feedback.js?v=5.20.11"></script>
+<script src="./beta-feedback.js?v=5.20.12"></script>
 <script src="./update.js"></script>
 <script>
 if ('serviceWorker' in navigator && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
