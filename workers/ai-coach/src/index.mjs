@@ -271,8 +271,13 @@ export async function handleRequest(request, env) {
     } : null;
     return json({ result: parsed, usage, requestId: crypto.randomUUID() }, 200, cors);
   } catch (error) {
-    console.error("EXRTN AI inference failed", String(error?.message || error).slice(0, 180));
-    return json({ error: "AI coaching is temporarily unavailable. Try again shortly." }, 502, cors);
+    const diagnostic = String(error?.message || error || "Unknown provider error")
+      .replace(/https?:\/\/[^\s]+/g, "[url]")
+      .replace(/[A-Za-z0-9_-]{32,}/g, "[redacted]")
+      .replace(/[\r\n\t]/g, " ")
+      .slice(0, 180);
+    console.error("EXRTN AI inference failed", JSON.stringify({ name: String(error?.name || "Error").slice(0, 40), message: diagnostic }));
+    return json({ error: "AI provider request failed: " + diagnostic, code: "AI_PROVIDER_FAILURE" }, 502, cors);
   }
 }
 
