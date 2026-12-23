@@ -8,6 +8,15 @@
     const node = document.querySelector('meta[name="overload-ai-endpoint"]');
     return node ? String(node.content || '').trim() : '';
   };
+  async function authHeaders() {
+    const account = window.EXRTN_ACCOUNT;
+    if (!account) throw new Error('EXRTN account service is still loading. Close this message and try again.');
+    const token = typeof account.getValidAccessToken === 'function'
+      ? await account.getValidAccessToken()
+      : account.getAccessToken?.();
+    if (!token) throw new Error('Your EXRTN sign-in has expired. Please sign out and sign in again.');
+    return { authorization: 'Bearer ' + token };
+  }
   const day = value => { const candidate = String(value || ''); if (!/^\d{4}-\d{2}-\d{2}$/.test(candidate)) return ''; const parsed = new Date(candidate + 'T00:00:00Z'); return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === candidate ? candidate : ''; };
   const num = value => {
     const parsed = value === null || value === undefined || value === '' ? 0 : Number(String(value).replace(',', '.'));
@@ -109,7 +118,7 @@
     if(!url)throw new Error('AI coaching is not connected yet. Your details have not been sent.');
     let parsed;try{parsed=new URL(url)}catch{throw new Error('AI coaching endpoint is not configured correctly.')}
     if(parsed.protocol!=='https:')throw new Error('AI coaching requires a secure HTTPS endpoint.');
-    const response=await fetchImpl(url,{method:'POST',credentials:'include',cache:'no-store',referrerPolicy:'no-referrer',headers:{'content-type':'application/json',...(window.EXRTN_ACCOUNT?.getAccessToken()?{authorization:'Bearer '+window.EXRTN_ACCOUNT.getAccessToken()}: {})},body:JSON.stringify({task:'programme_generation',consent:true,context})});
+    const response=await fetchImpl(url,{method:'POST',credentials:'include',cache:'no-store',referrerPolicy:'no-referrer',headers:{'content-type':'application/json',...(await authHeaders())},body:JSON.stringify({task:'programme_generation',consent:true,context})});
     let payload={};try{payload=await response.json()}catch{}
     if(!response.ok)throw new Error(payload.error||'AI programme generation is temporarily unavailable.');
     const result=validateResult(payload.result),programme=validateProgramme(payload.result, Number(context.daysPerWeek));
